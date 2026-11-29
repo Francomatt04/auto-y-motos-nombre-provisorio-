@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Código fuente explicado — ¿Auto o Moto?</title>
+<link rel="stylesheet" href="../estilo.css">
+<style>
+  @page { @bottom-left { content: "¿Auto o Moto? · Código fuente explicado"; font: 8pt "Segoe UI", Roboto, Arial, sans-serif; color: #a0aec0; } }
+  .layers { display: flex; flex-direction: column; gap: 2.5mm; margin: 2mm 0 5mm; break-inside: avoid; }
+  .layer { border-radius: 3mm; padding: 3mm 4mm; display: flex; gap: 4mm; align-items: center; }
+  .layer .name { font-weight: 800; min-width: 38mm; font-size: 10.5pt; }
+  .layer .files { font: 9pt Consolas, monospace; }
+  .layer .what { font-size: 9.2pt; color: var(--muted); }
+  .l1 { background: #e6f1ff; } .l1 .name { color: var(--blue); }
+  .l2 { background: #f1ecff; } .l2 .name { color: var(--purple); }
+  .l3 { background: #fff1de; } .l3 .name { color: #c46a00; }
+  .l4 { background: #e3f6ee; } .l4 .name { color: var(--green); }
+  .l5 { background: #eef1f6; } .l5 .name { color: var(--navy); }
+  .arrow { text-align: center; color: var(--muted); font-size: 11pt; line-height: 1; }
+  .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin: 2mm 0 5mm; break-inside: avoid; }
+  .flow div { background: var(--soft); border-radius: 3mm; padding: 3mm; font-size: 9.2pt; position: relative; }
+  .flow b { display: block; color: var(--navy); margin-bottom: 1mm; }
+  .flow span.n { position: absolute; top: -2.5mm; left: -2mm; width: 6mm; height: 6mm; border-radius: 50%; background: var(--blue); color: #fff; font-size: 8.5pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  td code { font-size: 8.6pt; }
+</style>
+</head>
+<body>
+
+<!-- ======================= PORTADA ======================= -->
+<section class="cover">
+  <img src="../../assets/images/splash.webp" alt="">
+  <div class="shade"></div>
+  <div class="top">Universidad Católica Argentina · Sede Mendoza</div>
+  <div class="title">
+    <div class="kicker">CÓDIGO FUENTE EXPLICADO</div>
+    <h1>¿Auto o moto?</h1>
+    <div class="sub">Cómo está construida la App por dentro:<br>arquitectura, archivos, lógica y base de datos</div>
+  </div>
+  <div class="bottom">
+    <div class="who">Franco Sampirisi · Maximiliano Leyes</div>
+    <div class="meta">Licenciatura en Comunicación Digital e Interactiva<br>Trabajo Final · Desarrollo Web · Noviembre de 2026 · Versión 1.1</div>
+  </div>
+</section>
+
+<!-- ======================= ÍNDICE ======================= -->
+<section class="toc">
+  <h2>Índice</h2>
+  <ol>
+    <li class="main"><span>1. Visión general</span><span class="dots"></span><span class="pg" data-for="c1">3</span></li>
+    <li class="main"><span>2. Arquitectura</span><span class="dots"></span><span class="pg" data-for="c2">4</span></li>
+    <li class="sub"><span>2.1 Capas de la aplicación</span><span class="dots"></span><span class="pg" data-for="c2-1">4</span></li>
+    <li class="sub"><span>2.2 Recorrido de un viaje por el código</span><span class="dots"></span><span class="pg" data-for="c2-2">4</span></li>
+    <li class="main"><span>3. Estructura de archivos</span><span class="dots"></span><span class="pg" data-for="c3">5</span></li>
+    <li class="main"><span>4. Arranque y flujo de pantallas</span><span class="dots"></span><span class="pg" data-for="c4">7</span></li>
+    <li class="main"><span>5. Modelos de datos</span><span class="dots"></span><span class="pg" data-for="c5">8</span></li>
+    <li class="sub"><span>5.1 Vehículo y mantenimiento</span><span class="dots"></span><span class="pg" data-for="c5-1">8</span></li>
+    <li class="sub"><span>5.2 Viaje, costos y clima</span><span class="dots"></span><span class="pg" data-for="c5-2">9</span></li>
+    <li class="main"><span>6. Servicios</span><span class="dots"></span><span class="pg" data-for="c6">10</span></li>
+    <li class="sub"><span>6.1 Motor de cálculo</span><span class="dots"></span><span class="pg" data-for="c6-1">10</span></li>
+    <li class="sub"><span>6.2 Clima, lugares y ubicación</span><span class="dots"></span><span class="pg" data-for="c6-2">10</span></li>
+    <li class="sub"><span>6.3 Conexión con Firebase</span><span class="dots"></span><span class="pg" data-for="c6-3">11</span></li>
+    <li class="main"><span>7. Estado central (AppStore)</span><span class="dots"></span><span class="pg" data-for="c7">12</span></li>
+    <li class="main"><span>8. Pantallas</span><span class="dots"></span><span class="pg" data-for="c8">13</span></li>
+    <li class="main"><span>9. Componentes visuales y tema</span><span class="dots"></span><span class="pg" data-for="c9">16</span></li>
+    <li class="main"><span>10. Base de datos y seguridad</span><span class="dots"></span><span class="pg" data-for="c10">17</span></li>
+    <li class="main"><span>11. Calidad, pruebas y compilación</span><span class="dots"></span><span class="pg" data-for="c11">18</span></li>
+    <li class="main"><span>12. Glosario</span><span class="dots"></span><span class="pg" data-for="c12">19</span></li>
+  </ol>
+</section>
+
+<!-- ======================= 1 ======================= -->
+<section>
+  <h2 id="c1"><span class="num">1</span>Visión general</h2>
+  <p>¿Auto o Moto? está escrita en <b>Dart</b> con el framework <b>Flutter</b>. Un mismo código genera la App para Android (APK) y una versión web. Los usuarios y los datos se guardan en <b>Firebase</b>, y el clima se consulta a la API pública <b>Open-Meteo</b>.</p>
+  <table>
+    <tr><th style="width:38%">Dato</th><th>Valor</th></tr>
+    <tr><td>Lenguaje / framework</td><td>Dart 3 · Flutter 3 (Material Design 3)</td></tr>
+    <tr><td>Archivos de código</td><td>19 archivos en <code>lib/</code> (≈ 5.100 líneas) + 1 prueba en <code>test/</code></td></tr>
+    <tr><td>Pantallas implementadas</td><td>26, basadas en el prototipo de Figma</td></tr>
+    <tr><td>Paquetes externos</td><td><code>firebase_core</code>, <code>firebase_auth</code>, <code>cloud_firestore</code>, <code>http</code>, <code>geolocator</code></td></tr>
+    <tr><td>Backend</td><td>Firebase Authentication + Cloud Firestore (São Paulo)</td></tr>
+    <tr><td>APIs externas</td><td>Open-Meteo (pronóstico y geocodificación) · GPS del dispositivo</td></tr>
+    <tr><td>Plataformas</td><td>Android 7.0 o superior · Web (Chrome, Edge)</td></tr>
+    <tr><td>Versión</td><td>1.1.0 (código de versión 2)</td></tr>
+  </table>
+  <h3>Cómo ejecutar el proyecto</h3>
+  <pre>flutter pub get                <span class="c"># descarga los paquetes</span>
+flutter run -d chrome          <span class="c"># abre la App en el navegador</span>
+flutter build apk --release    <span class="c"># genera el instalable para Android</span>
+flutter analyze                <span class="c"># revisa el código (resultado: sin errores)</span></pre>
+  <div class="box tip"><b>Principio de diseño del código.</b> Cada archivo tiene una sola responsabilidad: los <b>modelos</b> describen los datos, los <b>servicios</b> hacen cálculos o hablan con internet, el <b>estado</b> guarda la información de la sesión y las <b>pantallas</b> solo muestran y reciben acciones del usuario. Así, para cambiar la fórmula del costo no hace falta tocar ninguna pantalla.</div>
+</section>
+
+<!-- ======================= 2 ======================= -->
+<section>
+  <h2 id="c2"><span class="num">2</span>Arquitectura</h2>
+  <h3 id="c2-1">2.1 Capas de la aplicación</h3>
+  <p>El código está organizado en capas. Cada capa solo usa a las que están debajo de ella:</p>
+  <div class="layers">
+    <div class="layer l1"><div class="name">Pantallas</div><div><div class="files">screens/ · widgets/ · theme.dart</div><div class="what">Lo que ve el usuario: formularios, listas, gráficos y botones.</div></div></div>
+    <div class="arrow">▼ leen y modifican</div>
+    <div class="layer l2"><div class="name">Estado central</div><div><div class="files">state/app_store.dart</div><div class="what">Vehículos, viajes, perfil y precios de la sesión. Avisa a las pantallas cuando algo cambia.</div></div></div>
+    <div class="arrow">▼ usa</div>
+    <div class="layer l3"><div class="name">Servicios</div><div><div class="files">services/cost_calculator · weather_service · cloud_service</div><div class="what">Cálculo del costo real, clima y distancia, autenticación y base de datos.</div></div></div>
+    <div class="arrow">▼ se conectan con</div>
+    <div class="layer l4"><div class="name">Externos</div><div><div class="files">Firebase Auth · Cloud Firestore · Open-Meteo · GPS</div><div class="what">Servicios en internet y sensores del celular.</div></div></div>
+    <div class="layer l5"><div class="name">Modelos (todas)</div><div><div class="files">models/vehicle.dart · models/trip.dart</div><div class="what">La forma de los datos, compartida por todas las capas.</div></div></div>
+  </div>
+
+  <h3 id="c2-2">2.2 Recorrido de un viaje por el código</h3>
+  <p>Qué pasa, archivo por archivo, cuando el usuario calcula y guarda un viaje:</p>
+  <div class="flow">
+    <div><span class="n">1</span><b>Formulario</b><code>TripFormScreen</code> recibe origen, destino, km y gastos. “Estimar” llama a <code>WeatherService.search</code> y calcula la distancia.</div>
+    <div><span class="n">2</span><b>Cálculo</b>“Calcular” llama a <code>tripCost()</code> dos veces (auto y moto) con los vehículos y precios del <code>AppStore</code>.</div>
+    <div><span class="n">3</span><b>Clima</b><code>WeatherService.current()</code> consulta Open-Meteo y <code>evaluate()</code> decide si desaconseja la moto.</div>
+    <div><span class="n">4</span><b>Recomendación</b><code>TripResultScreen</code> llama a <code>recommend()</code> y muestra costos, desglose y alerta.</div>
+    <div><span class="n">5</span><b>Guardado</b>Al elegir vehículo, <code>store.addTrip()</code> convierte el viaje con <code>toMap()</code> y lo escribe en Firestore.</div>
+    <div><span class="n">6</span><b>Actualización</b>Firestore avisa el cambio; el listener del <code>AppStore</code> recarga la lista y Inicio, Historial y Estadísticas se redibujan solos.</div>
+  </div>
+</section>
+
+<!-- ======================= 3 ======================= -->
+<section>
+  <h2 id="c3"><span class="num">3</span>Estructura de archivos</h2>
+  <table>
+    <tr><th style="width:36%">Archivo</th><th style="width:9%">Líneas</th><th>Responsabilidad</th></tr>
+    <tr><td><code>main.dart</code></td><td>23</td><td>Punto de entrada: inicia Firebase y lanza la App.</td></tr>
+    <tr><td><code>app.dart</code></td><td>126</td><td>Decide qué pantalla mostrar (portada, presentación, cuenta o App) y enmarca la App en pantallas anchas.</td></tr>
+    <tr><td><code>theme.dart</code></td><td>116</td><td>Colores (<code>AppColors</code>) y tema visual (botones, campos, barra inferior).</td></tr>
+    <tr><td><code>firebase_options.dart</code></td><td>36</td><td>Datos de conexión al proyecto de Firebase para Android y Web.</td></tr>
+    <tr><td><code>models/vehicle.dart</code></td><td>247</td><td>Vehículo, ítem de mantenimiento, tipos de combustible y plantillas de mantenimiento.</td></tr>
+    <tr><td><code>models/trip.dart</code></td><td>158</td><td>Viaje guardado, desglose de costos y resumen del clima.</td></tr>
+    <tr><td><code>services/cost_calculator.dart</code></td><td>114</td><td>Fórmula del costo de un viaje, tiempo estimado y recomendación.</td></tr>
+    <tr><td><code>services/weather_service.dart</code></td><td>173</td><td>Ubicación, búsqueda de lugares, distancia y clima.</td></tr>
+    <tr><td><code>services/cloud_service.dart</code></td><td>122</td><td>Firebase: inicio, registro, login, verificación y colecciones.</td></tr>
+    <tr><td><code>state/app_store.dart</code></td><td>305</td><td>Estado central y sincronización en tiempo real con Firestore.</td></tr>
+    <tr><td><code>screens/welcome_screens.dart</code></td><td>284</td><td>Portada con foto y presentación de tres páginas.</td></tr>
+    <tr><td><code>screens/auth_screens.dart</code></td><td>399</td><td>Login, registro, recuperar contraseña, cuenta creada y verificación.</td></tr>
+    <tr><td><code>screens/shell.dart</code></td><td>62</td><td>Barra de navegación inferior con las cinco secciones.</td></tr>
+    <tr><td><code>screens/home_stats_screens.dart</code></td><td>387</td><td>Inicio y Estadísticas con gráficos.</td></tr>
+    <tr><td><code>screens/vehicle_screens.dart</code></td><td>606</td><td>Lista, detalle (Mi auto / Mi moto), alta y edición de vehículos y mantenimiento.</td></tr>
+    <tr><td><code>screens/trip_screens.dart</code></td><td>669</td><td>Nuevo viaje, resultado con alerta de clima, historial y detalle.</td></tr>
+    <tr><td><code>screens/profile_screens.dart</code></td><td>521</td><td>Perfil, editar perfil, precios, ayuda, términos, privacidad, compartir y calificar.</td></tr>
+    <tr><td><code>widgets/common.dart</code></td><td>685</td><td>Componentes reutilizables: tarjetas, campos, avisos, listas y gráficos.</td></tr>
+    <tr><td><code>utils/format.dart</code></td><td>61</td><td>Formato de dinero ($12.346), km, fechas y lectura de números escritos.</td></tr>
+    <tr><td><code>test/screenshots_test.dart</code></td><td>170</td><td>Prueba que dibuja 21 pantallas y guarda las capturas del manual.</td></tr>
+  </table>
+  <p>Otros archivos importantes fuera de <code>lib/</code>: <code>pubspec.yaml</code> (nombre, versión, paquetes e imágenes), <code>firestore.rules</code> (seguridad de la base de datos), <code>android/app/src/main/AndroidManifest.xml</code> (nombre visible y permisos) y <code>.github/workflows/pages.yml</code> (publicación web automática).</p>
+</section>
+
+<!-- ======================= 4 ======================= -->
+<section>
+  <h2 id="c4"><span class="num">4</span>Arranque y flujo de pantallas</h2>
+  <p><code>main.dart</code> es lo primero que se ejecuta. Antes de dibujar nada, intenta conectarse con Firebase:</p>
+  <pre><span class="k">Future</span>&lt;<span class="k">void</span>&gt; main() <span class="k">async</span> {
+  WidgetsFlutterBinding.ensureInitialized();
+  <span class="k">await</span> CloudService.init();       <span class="c">// conecta con Firebase (o queda en modo demo)</span>
+  runApp(<span class="k">const</span> AutoOMotoApp());
+}</pre>
+  <p><code>app.dart</code> funciona como un “semáforo” de etapas. Según la etapa actual muestra una pantalla distinta; cada botón cambia de etapa:</p>
+  <pre><span class="k">enum</span> _Stage { welcome, onboarding, auth, created, verify, app }
+
+<span class="k">case</span> _Stage.welcome:
+  <span class="k">return</span> WelcomeScreen(
+    onStart: () =&gt; go(_Stage.onboarding),   <span class="c">// "Comenzar"</span>
+    onLogin: () =&gt; go(_Stage.auth),         <span class="c">// "Ya tengo una cuenta"</span>
+  );</pre>
+  <table>
+    <tr><th style="width:22%">Etapa</th><th>Pantalla</th><th style="width:38%">Pasa a…</th></tr>
+    <tr><td><code>welcome</code></td><td>Portada con la foto</td><td>onboarding o auth</td></tr>
+    <tr><td><code>onboarding</code></td><td>Presentación de 3 páginas</td><td>auth</td></tr>
+    <tr><td><code>auth</code></td><td>Login / registro / demo</td><td>created (si se registró) o app</td></tr>
+    <tr><td><code>created</code></td><td>Cuenta creada con éxito</td><td>verify</td></tr>
+    <tr><td><code>verify</code></td><td>Verificación del correo</td><td>app</td></tr>
+    <tr><td><code>app</code></td><td>App principal con barra inferior</td><td>auth (al cerrar sesión)</td></tr>
+  </table>
+  <p>Si al abrir la App ya hay una sesión iniciada en Firebase, se saltea todo y se entra directo a la etapa <code>app</code>. En pantallas de más de 600 px de ancho (computadora), <code>ResponsiveFrame</code> muestra la App dentro de un marco con forma de celular.</p>
+</section>
+
+<!-- ======================= 5 ======================= -->
+<section>
+  <h2 id="c5"><span class="num">5</span>Modelos de datos</h2>
+  <p>Un modelo es la “ficha” de un tipo de dato. Cada modelo sabe convertirse a un mapa para guardarse en Firestore (<code>toMap()</code>) y reconstruirse desde la base de datos (<code>fromMap()</code>).</p>
+
+  <h3 id="c5-1">5.1 Vehículo y mantenimiento (<code>models/vehicle.dart</code>)</h3>
+  <table>
+    <tr><th style="width:30%">Clase</th><th>Datos principales</th></tr>
+    <tr><td><code>Vehicle</code></td><td>tipo (auto/moto), nombre, modelo, patente, consumo (L/100 km), combustible, kilometraje, costos fijos mensuales y lista de mantenimiento.</td></tr>
+    <tr><td><code>MaintenanceItem</code></td><td>nombre, costo, vida útil en km y kilometraje del último cambio.</td></tr>
+    <tr><td><code>FuelType</code></td><td>Nafta súper, Nafta premium o Diésel (el precio se configura en la App).</td></tr>
+  </table>
+  <p>Acá está programada la idea central del proyecto: el costo por km de cada vehículo.</p>
+  <pre><span class="c">// Cuánto se "gasta" de una pieza por cada km recorrido</span>
+<span class="k">double get</span> costPerKm =&gt; lifeKm &lt;= <span class="s">0</span> ? <span class="s">0</span> : cost / lifeKm;
+
+<span class="c">// Combustible por km</span>
+<span class="k">double</span> fuelPerKm(<span class="k">double</span> pricePerLiter) =&gt; consumption / <span class="s">100</span> * pricePerLiter;
+
+<span class="c">// Desgaste por km: suma de todas las piezas</span>
+<span class="k">double get</span> wearPerKm =&gt;
+    maintenance.fold(<span class="s">0.0</span>, (sum, item) =&gt; sum + item.costPerKm);
+
+<span class="c">// Costo real = combustible + desgaste</span>
+<span class="k">double</span> realCostPerKm(<span class="k">double</span> pricePerLiter) =&gt;
+    fuelPerKm(pricePerLiter) + wearPerKm;</pre>
+  <p>Al agregar un vehículo, <code>defaultMaintenance()</code> carga una plantilla con valores de referencia de Mendoza 2026, que el usuario puede editar:</p>
+  <div class="twocol">
+    <table>
+      <tr><th>Auto</th><th>Costo</th><th>Cada</th></tr>
+      <tr><td>Aceite y filtro</td><td>$85.000</td><td>10.000 km</td></tr>
+      <tr><td>Cubiertas (x4)</td><td>$1.200.000</td><td>50.000 km</td></tr>
+      <tr><td>Pastillas de freno</td><td>$120.000</td><td>30.000 km</td></tr>
+      <tr><td>Filtros aire y habitáculo</td><td>$60.000</td><td>15.000 km</td></tr>
+      <tr><td>Service general</td><td>$200.000</td><td>20.000 km</td></tr>
+      <tr><td>Batería</td><td>$180.000</td><td>60.000 km</td></tr>
+      <tr><td>Amortiguadores</td><td>$600.000</td><td>80.000 km</td></tr>
+      <tr><td>Kit de distribución</td><td>$350.000</td><td>60.000 km</td></tr>
+      <tr><td>Embrague</td><td>$700.000</td><td>100.000 km</td></tr>
+      <tr><td colspan="3"><b>Desgaste ≈ $73 por km</b></td></tr>
+    </table>
+    <table>
+      <tr><th>Moto</th><th>Costo</th><th>Cada</th></tr>
+      <tr><td>Aceite y filtro</td><td>$35.000</td><td>3.000 km</td></tr>
+      <tr><td>Cubiertas (x2)</td><td>$280.000</td><td>15.000 km</td></tr>
+      <tr><td>Kit de transmisión</td><td>$150.000</td><td>15.000 km</td></tr>
+      <tr><td>Pastillas de freno</td><td>$40.000</td><td>10.000 km</td></tr>
+      <tr><td>Service general</td><td>$60.000</td><td>6.000 km</td></tr>
+      <tr><td>Bujía y filtro de aire</td><td>$12.000</td><td>12.000 km</td></tr>
+      <tr><td colspan="3"><b>Desgaste ≈ $55 por km</b></td></tr>
+    </table>
+  </div>
+  <p>El vehículo también calcula cuántos km le faltan a cada pieza (<code>remainingKm</code>) y cuáles vencen en menos de 1.000 km (<code>dueSoon</code>), para los avisos de mantenimiento.</p>
+
+  <h3 id="c5-2">5.2 Viaje, costos y clima (<code>models/trip.dart</code>)</h3>
+  <table>
+    <tr><th style="width:30%">Clase</th><th>Qué guarda</th></tr>
+    <tr><td><code>CostBreakdown</code></td><td>El costo de un viaje para un vehículo: nafta, desgaste, peaje, estacionamiento y tiempo. <code>total</code> los suma.</td></tr>
+    <tr><td><code>WeatherSnapshot</code></td><td>Temperatura, descripción, si desaconseja la moto y el motivo.</td></tr>
+    <tr><td><code>TripRecord</code></td><td>Origen, destino, km, el desglose del auto y de la moto, el vehículo elegido, el clima y la fecha. Calcula <code>savings</code>: cuánto se ahorró frente a la otra opción.</td></tr>
+  </table>
+  <div class="box tip"><b>Compatibilidad.</b> <code>fromMap()</code> también lee los datos guardados por la primera versión de la App (que solo tenía totales y mantenimiento en texto), así no se pierden datos viejos al actualizar.</div>
+</section>
+
+<!-- ======================= 6 ======================= -->
+<section>
+  <h2 id="c6"><span class="num">6</span>Servicios</h2>
+
+  <h3 id="c6-1">6.1 Motor de cálculo (<code>services/cost_calculator.dart</code>)</h3>
+  <p><code>tripCost()</code> calcula el costo de un viaje para un vehículo. Si el usuario todavía no cargó un auto o una moto, usa uno de referencia (7 y 2,2 L/100 km):</p>
+  <pre>CostBreakdown tripCost({ ... }) {
+  <span class="k">final</span> v = vehicle ?? referenceVehicle(kind);
+  <span class="k">return</span> CostBreakdown(
+    vehicleName: v.name,
+    fuel: km * v.fuelPerKm(fuelPrice),
+    wear: km * v.wearPerKm,
+    tolls: tolls,
+    parking: parking,
+    hours: km / averageSpeed(kind, km),   <span class="c">// 30–34 km/h en ciudad, 75–80 en ruta</span>
+  );
+}</pre>
+  <p><code>recommend()</code> compara los dos resultados y arma la recomendación explicada. Si la moto es más barata pero el clima la desaconseja, recomienda el auto:</p>
+  <pre><span class="k">final</span> cheaper = moto.total &lt;= car.total ? <span class="s">'Moto'</span> : <span class="s">'Auto'</span>;
+<span class="k">final</span> fuelRatio = car.fuel / moto.fuel;                            <span class="c">// "solo nafta"</span>
+<span class="k">final</span> realRatio = (car.fuel + car.wear) / (moto.fuel + moto.wear); <span class="c">// "costo real"</span>
+
+<span class="k">if</span> (cheaper == <span class="s">'Moto'</span> &amp;&amp; (weather?.badForMoto ?? <span class="k">false</span>)) {
+  <span class="k">return</span> Recommendation(mode: <span class="s">'Auto'</span>, title: <span class="s">'Hoy conviene el auto'</span>, ...);
+}</pre>
+  <p>Con <code>fuelRatio</code> y <code>realRatio</code> la App muestra “el dato que la nafta esconde”: con valores de referencia, el auto parece 3,2 veces más caro contando solo nafta, pero con el desgaste la diferencia real es de 2,2 veces.</p>
+
+  <h3 id="c6-2">6.2 Clima, lugares y ubicación (<code>services/weather_service.dart</code>)</h3>
+  <table>
+    <tr><th style="width:28%">Función</th><th>Qué hace</th></tr>
+    <tr><td><code>currentLocation()</code></td><td>Pide permiso y obtiene la posición con el paquete <code>geolocator</code>.</td></tr>
+    <tr><td><code>search(nombre)</code></td><td>Busca una localidad en la API de geocodificación de Open-Meteo, priorizando Argentina.</td></tr>
+    <tr><td><code>roadDistanceKm(a, b)</code></td><td>Distancia en línea recta con la fórmula de Haversine, multiplicada por 1,3 (las calles no son rectas).</td></tr>
+    <tr><td><code>current(lugar)</code></td><td>Consulta temperatura, lluvia, código de clima, viento y probabilidad de lluvia.</td></tr>
+    <tr><td><code>evaluate(...)</code></td><td>Decide si el clima desaconseja la moto y por qué.</td></tr>
+  </table>
+  <pre><span class="k">if</span> (code &gt;= <span class="s">95</span>) {
+  reason = <span class="s">'Hay tormenta'</span>;
+} <span class="k">else if</span> (precipitation &gt; <span class="s">0.2</span> || (code &gt;= <span class="s">51</span> &amp;&amp; code &lt;= <span class="s">67</span>) || ...) {
+  reason = <span class="s">'Está lloviendo'</span>;
+} <span class="k">else if</span> (rainChance &gt;= <span class="s">60</span>) {
+  reason = <span class="s">'Hay ... % de probabilidad de lluvia'</span>;
+} <span class="k">else if</span> (wind &gt;= <span class="s">40</span>) {
+  reason = <span class="s">'Hay viento fuerte'</span>;
+} <span class="k">else if</span> (temperature &lt;= <span class="s">3</span>) { ... } <span class="k">else if</span> (temperature &gt;= <span class="s">38</span>) { ... }</pre>
+  <p>Todas las funciones atrapan los errores (<code>try / catch</code>): si no hay internet o se niega el permiso, la App sigue funcionando sin clima o sin ubicación, y usa Mendoza como lugar por defecto.</p>
+
+  <h3 id="c6-3">6.3 Conexión con Firebase (<code>services/cloud_service.dart</code>)</h3>
+  <pre><span class="k">static Future</span>&lt;<span class="k">void</span>&gt; init() <span class="k">async</span> {
+  <span class="k">try</span> {
+    <span class="k">await</span> Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    enabled = <span class="k">true</span>;
+  } <span class="k">catch</span> (_) {
+    enabled = <span class="k">false</span>;      <span class="c">// sin Firebase la App arranca en modo demostración</span>
+  }
+}</pre>
+  <p>El resto de las funciones son: <code>signIn</code>, <code>register</code> (que además crea el documento del usuario con su nombre), <code>sendPasswordReset</code>, <code>sendVerification</code>, <code>refreshVerified</code>, <code>signOut</code> y <code>friendlyError</code>, que traduce los códigos de error de Firebase a mensajes en castellano (por ejemplo, <code>email-already-in-use</code> → “Ya existe una cuenta con ese correo”).</p>
+</section>
+
+<!-- ======================= 7 ======================= -->
+<section>
+  <h2 id="c7"><span class="num">7</span>Estado central (AppStore)</h2>
+  <p><code>AppStore</code> (<code>state/app_store.dart</code>) guarda todo lo que la App sabe durante la sesión: vehículos, viajes, nombre del usuario y precios de combustible. Es un <code>ChangeNotifier</code>: cuando algo cambia, llama a <code>notifyListeners()</code> y todas las pantallas que lo escuchan se redibujan.</p>
+  <h4>Dos modos de funcionamiento</h4>
+  <table>
+    <tr><th style="width:24%">Modo</th><th>Cómo funciona</th></tr>
+    <tr><td><b>Con cuenta</b></td><td><code>connect(uid)</code> abre tres “escuchas” en tiempo real sobre Firestore: el documento del usuario, sus vehículos y sus viajes. Guardar o borrar escribe en Firestore, y Firestore devuelve el cambio a la escucha.</td></tr>
+    <tr><td><b>Demostración</b></td><td><code>_loadDemoData()</code> carga un Toyota Corolla, una Honda Twister y siete viajes de ejemplo en memoria. Los cambios se pierden al cerrar.</td></tr>
+  </table>
+  <h4>Escucha en tiempo real de los vehículos</h4>
+  <pre>_vehiclesSub = CloudService.vehicles(userId)
+    .orderBy(<span class="s">'createdAt'</span>)
+    .snapshots()                           <span class="c">// avisa cada vez que algo cambia</span>
+    .listen((snap) {
+  vehicles
+    ..clear()
+    ..addAll(snap.docs.map((d) =&gt; Vehicle.fromMap(d.id, d.data())));
+  notifyListeners();                       <span class="c">// redibuja las pantallas</span>
+});</pre>
+  <h4>Guardar un vehículo (nuevo o editado)</h4>
+  <pre><span class="k">Future</span>&lt;<span class="k">void</span>&gt; saveVehicle(Vehicle vehicle) <span class="k">async</span> {
+  <span class="k">final</span> isNew = vehicleById(vehicle.id) == <span class="k">null</span>;
+  <span class="k">if</span> (isCloud) {
+    <span class="k">if</span> (isNew) {
+      <span class="k">await</span> CloudService.vehicles(uid!).add(vehicle.toMap(isNew: <span class="k">true</span>));
+    } <span class="k">else</span> {
+      <span class="k">await</span> CloudService.vehicles(uid!).doc(vehicle.id).set(vehicle.toMap(), SetOptions(merge: <span class="k">true</span>));
+    }
+    <span class="k">return</span>;
+  }
+  <span class="c">// modo demo: se actualiza la lista en memoria</span>
+  ...
+}</pre>
+  <p>Otras operaciones: <code>deleteVehicle</code>, <code>registerService</code> (reinicia el contador de una pieza), <code>addTrip</code>, <code>deleteTrip</code>, <code>updateName</code>, <code>updateFuelPrices</code> y <code>sendFeedback</code>. También calcula totales para las pantallas: <code>totalSpent</code>, <code>totalSavings</code> y <code>tripsSince(fecha)</code>.</p>
+</section>
+
+<!-- ======================= 8 ======================= -->
+<section>
+  <h2 id="c8"><span class="num">8</span>Pantallas</h2>
+  <p>Cada pantalla es una clase de Flutter. Las que solo muestran datos son <code>StatelessWidget</code>; las que tienen formularios o cambian por sí solas son <code>StatefulWidget</code>. La columna “Figma” indica la pantalla equivalente del prototipo.</p>
+  <table>
+    <tr><th style="width:30%">Clase</th><th style="width:24%">Archivo</th><th style="width:10%">Figma</th><th>Qué hace</th></tr>
+    <tr><td><code>WelcomeScreen</code></td><td>welcome_screens</td><td>01</td><td>Portada con foto, “Comenzar” y “Ya tengo una cuenta”.</td></tr>
+    <tr><td><code>OnboardingScreen</code></td><td>welcome_screens</td><td>18</td><td>Presentación de 3 páginas con indicador.</td></tr>
+    <tr><td><code>AuthScreen</code></td><td>auth_screens</td><td>02 · 03</td><td>Login y registro con validación y errores en castellano.</td></tr>
+    <tr><td><code>ForgotPasswordScreen</code></td><td>auth_screens</td><td>04</td><td>Envía el correo para cambiar la contraseña.</td></tr>
+    <tr><td><code>AccountCreatedScreen</code></td><td>auth_screens</td><td>05</td><td>Confirmación de cuenta creada.</td></tr>
+    <tr><td><code>VerifyEmailScreen</code></td><td>auth_screens</td><td>06</td><td>Envía y comprueba la verificación del correo.</td></tr>
+    <tr><td><code>AppShell</code></td><td>shell</td><td>—</td><td>Barra inferior con las cinco secciones.</td></tr>
+    <tr><td><code>HomeTab</code></td><td>home_stats_screens</td><td>09</td><td>Inicio: clima, resumen del mes, vehículos, avisos y últimos viajes.</td></tr>
+    <tr><td><code>StatsTab</code></td><td>home_stats_screens</td><td>15 · 17 · 36</td><td>Estadísticas: totales, ahorro, gráfico de anillo, desglose y barras por mes.</td></tr>
+    <tr><td><code>VehiclesTab</code></td><td>vehicle_screens</td><td>10</td><td>Lista de vehículos con su costo real por km.</td></tr>
+    <tr><td><code>VehicleDetailScreen</code></td><td>vehicle_screens</td><td>14 · 20</td><td>Mi auto / Mi moto: costo por km, composición y mantenimiento.</td></tr>
+    <tr><td><code>VehicleFormScreen</code></td><td>vehicle_screens</td><td>21</td><td>Alta y edición de vehículo con su lista de mantenimiento.</td></tr>
+    <tr><td><code>TripFormScreen</code></td><td>trip_screens</td><td>11 · 19</td><td>Nuevo viaje: ubicación, estimación de distancia, vehículos y gastos.</td></tr>
+    <tr><td><code>TripResultScreen</code></td><td>trip_screens</td><td>12 · 13</td><td>Comparación, recomendación y alerta de clima; guarda el viaje.</td></tr>
+    <tr><td><code>HistoryScreen</code></td><td>trip_screens</td><td>16</td><td>Historial con filtro Todos / Auto / Moto.</td></tr>
+    <tr><td><code>TripDetailScreen</code></td><td>trip_screens</td><td>22</td><td>Detalle y desglose de un viaje; permite borrarlo.</td></tr>
+    <tr><td><code>ProfileTab</code></td><td>profile_screens</td><td>07</td><td>Perfil y menú de opciones.</td></tr>
+    <tr><td><code>EditProfileScreen</code></td><td>profile_screens</td><td>23</td><td>Cambiar el nombre.</td></tr>
+    <tr><td><code>SettingsScreen</code></td><td>profile_screens</td><td>08</td><td>Precios de combustible.</td></tr>
+    <tr><td><code>HelpScreen</code></td><td>profile_screens</td><td>31</td><td>Preguntas frecuentes desplegables.</td></tr>
+    <tr><td><code>TermsScreen</code> · <code>PrivacyScreen</code></td><td>profile_screens</td><td>32 · 33</td><td>Términos y política de privacidad.</td></tr>
+    <tr><td><code>ShareScreen</code></td><td>profile_screens</td><td>34</td><td>Copia el enlace y un mensaje para compartir.</td></tr>
+    <tr><td><code>RateScreen</code></td><td>profile_screens</td><td>35</td><td>Calificación con estrellas; se guarda en Firestore.</td></tr>
+  </table>
+  <h4>Cómo se conecta una pantalla con los datos</h4>
+  <p>Las pantallas reciben el <code>AppStore</code> y se envuelven en un <code>ListenableBuilder</code>, que vuelve a dibujarlas cada vez que el estado avisa un cambio. Por ejemplo, si se borra un viaje desde su detalle, el Historial y las Estadísticas se actualizan sin recargar nada.</p>
+</section>
+
+<!-- ======================= 9 ======================= -->
+<section>
+  <h2 id="c9"><span class="num">9</span>Componentes visuales y tema</h2>
+  <p><code>widgets/common.dart</code> reúne los componentes que se repiten en varias pantallas. Usarlos evita duplicar código y mantiene el diseño consistente:</p>
+  <table>
+    <tr><th style="width:28%">Componente</th><th>Uso</th></tr>
+    <tr><td><code>AppCard</code></td><td>Tarjeta blanca redondeada con sombra suave; base de casi todo.</td></tr>
+    <tr><td><code>PageHeading</code> / <code>SectionTitle</code></td><td>Títulos de pestaña y de sección con acción opcional (“Ver todos”).</td></tr>
+    <tr><td><code>AppTextField</code></td><td>Campo de texto con etiqueta, ícono y validación.</td></tr>
+    <tr><td><code>MetricCard</code></td><td>Métrica con ícono, valor grande y texto chico.</td></tr>
+    <tr><td><code>InfoBanner</code></td><td>Aviso de color: consejo, advertencia, alerta de clima.</td></tr>
+    <tr><td><code>VehicleTile</code> / <code>TripTile</code></td><td>Filas de vehículo y de viaje para listas.</td></tr>
+    <tr><td><code>SplitBar</code> / <code>LegendDot</code></td><td>Barra partida (nafta / desgaste / extras) y su leyenda.</td></tr>
+    <tr><td><code>DonutChart</code></td><td>Gráfico de anillo dibujado con <code>CustomPainter</code>.</td></tr>
+    <tr><td><code>MonthlyBars</code></td><td>Barras de gasto por mes, auto y moto.</td></tr>
+    <tr><td><code>confirmAction()</code> / <code>showMessage()</code></td><td>Diálogo de confirmación antes de borrar y mensajes breves.</td></tr>
+  </table>
+  <p>El tema (<code>theme.dart</code>) define una sola vez los colores, la tipografía Roboto y el estilo de botones, campos, barra inferior y selectores. El código de color es fijo en toda la App: <b style="color:#087CF5">azul</b> = auto, <b style="color:#FF9A1F">naranja</b> = moto, <b style="color:#7C5CFC">violeta</b> = desgaste, <b style="color:#20A875">verde</b> = ahorro.</p>
+  <p>Los montos se muestran siempre con el formato argentino gracias a <code>utils/format.dart</code>: <code>money(12345.6)</code> → <code>$12.346</code>, <code>decimal(7.25)</code> → <code>7,3</code>. <code>parseNumber</code> entiende lo que escribe el usuario, tanto “1.500” como “7,5”.</p>
+</section>
+
+<!-- ======================= 10 ======================= -->
+<section>
+  <h2 id="c10"><span class="num">10</span>Base de datos y seguridad</h2>
+  <p>Cloud Firestore guarda los datos en <b>colecciones</b> de <b>documentos</b>. Cada usuario tiene su propio documento y, dentro, sus subcolecciones:</p>
+  <pre>users/{uid}                  <span class="c">→ name, email, createdAt, fuelPrices{superFuel, premium, diesel}</span>
+users/{uid}/vehicles/{id}    <span class="c">→ kind, name, model, plate, consumption, fuelType, odometer,</span>
+                             <span class="c">  fixedMonthly, maintenance[{id, name, cost, lifeKm, lastDoneKm}], createdAt</span>
+users/{uid}/trips/{id}       <span class="c">→ origin, destination, kilometers, mode, date, costCar, costMoto,</span>
+                             <span class="c">  car{fuel, wear, tolls, parking, hours}, moto{...}, weather{...}</span>
+users/{uid}/feedback/{id}    <span class="c">→ stars, comment, createdAt</span></pre>
+  <h4>Reglas de seguridad (<code>firestore.rules</code>)</h4>
+  <pre>match /users/{userId} {
+  allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;
+  match /{subcollection}/{docId} {
+    allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;
+  }
+}</pre>
+  <p>Las reglas se ejecutan en los servidores de Google: aunque alguien modificara la App, no podría leer ni escribir datos de otro usuario. Los datos de <code>firebase_options.dart</code> (apiKey, appId…) no son contraseñas: solo identifican el proyecto.</p>
+  <div class="box ok"><b>Verificado.</b> Registramos un usuario desde la App y comprobamos en la consola de Firebase que aparece en Authentication y que su documento y sus vehículos quedan en <code>users/{uid}</code>.</div>
+</section>
+
+<!-- ======================= 11 ======================= -->
+<section>
+  <h2 id="c11"><span class="num">11</span>Calidad, pruebas y compilación</h2>
+  <h4>Análisis estático</h4>
+  <p><code>flutter analyze</code> revisa todo el código con las reglas recomendadas de Flutter (<code>analysis_options.yaml</code>). Resultado de la versión 1.1: <b>“No issues found!”</b>.</p>
+  <h4>Prueba automática de pantallas</h4>
+  <p><code>test/screenshots_test.dart</code> arma la App en modo demostración, recorre 21 pantallas (incluida la navegación por la barra inferior y la carga de un viaje) y guarda una imagen de cada una. Sirve como prueba de que todas las pantallas se dibujan sin errores y generó las capturas del manual:</p>
+  <pre>flutter test test/screenshots_test.dart    <span class="c"># → docs/manual/img/*.png</span></pre>
+  <h4>Configuración de Android</h4>
+  <table>
+    <tr><th style="width:40%">Archivo</th><th>Configuración</th></tr>
+    <tr><td><code>AndroidManifest.xml</code></td><td>Nombre “¿Auto o Moto?” y permisos <code>INTERNET</code>, <code>ACCESS_COARSE_LOCATION</code> y <code>ACCESS_FINE_LOCATION</code>.</td></tr>
+    <tr><td><code>android/app/build.gradle.kts</code></td><td>Paquete <code>com.example.auto_o_moto</code>, Java 17 y versión del NDK de Flutter.</td></tr>
+    <tr><td><code>pubspec.yaml</code></td><td>Versión <code>1.1.0+2</code>, paquetes y la carpeta <code>assets/images/</code>.</td></tr>
+  </table>
+  <h4>Compilación</h4>
+  <pre>flutter build apk --release                                         <span class="c"># 55 MB, todos los celulares</span>
+flutter build apk --release --target-platform android-arm64,android-x64  <span class="c"># 40 MB, para Appetize</span>
+flutter build web --release                                         <span class="c"># versión web (GitHub Pages)</span></pre>
+  <p>La versión web se publica sola: el flujo <code>.github/workflows/pages.yml</code> de GitHub Actions compila y publica la App cada vez que se suben cambios a la rama <code>main</code>.</p>
+</section>
+
+<!-- ======================= 12 ======================= -->
+<section>
+  <h2 id="c12"><span class="num">12</span>Glosario</h2>
+  <table>
+    <tr><th style="width:26%">Término</th><th>Significado</th></tr>
+    <tr><td><b>Widget</b></td><td>Cualquier pieza de la interfaz en Flutter: un texto, un botón, una pantalla entera.</td></tr>
+    <tr><td><b>StatelessWidget / StatefulWidget</b></td><td>Widget que solo muestra datos / widget que guarda datos propios que cambian (por ejemplo, lo escrito en un formulario).</td></tr>
+    <tr><td><b>setState</b></td><td>Avisa a Flutter que cambió algo dentro de un StatefulWidget para que lo vuelva a dibujar.</td></tr>
+    <tr><td><b>ChangeNotifier</b></td><td>Objeto que avisa a quien lo escuche cuando sus datos cambian. Es la base del <code>AppStore</code>.</td></tr>
+    <tr><td><b>Future / async / await</b></td><td>Una tarea que termina más tarde (consultar internet, guardar en la base de datos). <code>await</code> espera su resultado sin congelar la App.</td></tr>
+    <tr><td><b>Stream / listen</b></td><td>Una fuente de datos que avisa muchas veces; Firestore la usa para mandar cambios en tiempo real.</td></tr>
+    <tr><td><b>Map / toMap / fromMap</b></td><td>Pares clave-valor (como un JSON). Así se guardan los objetos en Firestore y se reconstruyen al leerlos.</td></tr>
+    <tr><td><b>API</b></td><td>Servicio de internet al que la App le pide datos, como el clima de Open-Meteo.</td></tr>
+    <tr><td><b>Paquete</b></td><td>Librería de código de terceros que se agrega desde <code>pub.dev</code>.</td></tr>
+    <tr><td><b>Hot reload</b></td><td>Recarga rápida: aplica los cambios del código en la App abierta en un segundo.</td></tr>
+    <tr><td><b>APK</b></td><td>Archivo instalable de una App para Android.</td></tr>
+    <tr><td><b>Reglas de Firestore</b></td><td>Condiciones que decide el servidor para permitir o negar cada lectura y escritura.</td></tr>
+  </table>
+</section>
+
+</body>
+</html>

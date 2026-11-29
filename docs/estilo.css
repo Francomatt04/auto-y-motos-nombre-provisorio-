@@ -1,0 +1,78 @@
+  @page {
+    size: A4;
+    margin: 20mm 18mm 22mm 18mm;
+    @bottom-center {
+      content: counter(page);
+      font: 9pt "Segoe UI", Roboto, Arial, sans-serif;
+      color: #718096;
+    }
+    @bottom-left {
+      content: "¿Auto o Moto? · Manual de herramientas";
+      font: 8pt "Segoe UI", Roboto, Arial, sans-serif;
+      color: #a0aec0;
+    }
+  }
+  @page cover { margin: 0; @bottom-center { content: none; } @bottom-left { content: none; } }
+
+  :root {
+    --blue: #087CF5; --navy: #18365E; --ink: #1D2B3F; --muted: #5f6f86;
+    --line: #E4EAF2; --soft: #EEF5FF; --orange: #FF9A1F; --purple: #7C5CFC; --green: #20A875; --red: #E5484D;
+  }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.55 "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); margin: 0; }
+  h1, h2, h3, h4 { color: var(--navy); line-height: 1.2; break-after: avoid; }
+  h2 { font-size: 21pt; margin: 0 0 4mm; padding-bottom: 3mm; border-bottom: 3px solid var(--blue); break-before: page; }
+  h2 .num { color: var(--blue); margin-right: 3mm; }
+  h3 { font-size: 13.5pt; margin: 7mm 0 2mm; }
+  h4 { font-size: 11pt; margin: 5mm 0 1.5mm; }
+  p { margin: 0 0 3mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  code { font: 9pt Consolas, "Cascadia Mono", monospace; background: #f1f4f9; padding: 0.3mm 1.2mm; border-radius: 1mm; }
+  pre { font: 8.6pt/1.45 Consolas, "Cascadia Mono", monospace; background: #0f1d33; color: #e6edf7; padding: 3.5mm 4mm; border-radius: 2.5mm; white-space: pre-wrap; break-inside: avoid; margin: 0 0 4mm; }
+  pre .c { color: #7f95b5; }
+  pre .k { color: #ffb86b; }
+  pre .s { color: #8fe0a8; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.6pt; break-inside: avoid; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 2mm 2.5mm; font-weight: 600; }
+  td { border-bottom: 1px solid var(--line); padding: 1.8mm 2.5mm; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafd; }
+  .box { border-radius: 3mm; padding: 3.5mm 4.5mm; margin: 0 0 4mm; break-inside: avoid; }
+  .tip { background: var(--soft); border-left: 4px solid var(--blue); }
+  .warn { background: #fff4e5; border-left: 4px solid var(--orange); }
+  .ok { background: #e8f7f0; border-left: 4px solid var(--green); }
+  .box b:first-child { color: var(--navy); }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 10mm; margin-bottom: 2.5mm; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; font-size: 9pt; display: flex; align-items: center; justify-content: center; }
+  .shots { display: flex; gap: 6mm; justify-content: center; margin: 3mm 0 5mm; break-inside: avoid; flex-wrap: wrap; }
+  .shot { text-align: center; width: 50mm; }
+  .shot img { width: 50mm; border-radius: 5mm; border: 1.2mm solid #1D2B3F; box-shadow: 0 2mm 5mm rgba(24,54,94,.18); display: block; }
+  .shot.sm, .shot.sm img { width: 39mm; }
+  .shot span { display: block; font-size: 8.5pt; color: var(--muted); margin-top: 2mm; }
+  .formula { text-align: center; font: 600 12pt Consolas, monospace; color: var(--navy); background: var(--soft); padding: 4mm; border-radius: 3mm; margin: 0 0 4mm; }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 700; padding: 0.4mm 2mm; border-radius: 5mm; background: var(--soft); color: var(--blue); }
+
+  /* Portada */
+  .cover { page: cover; height: 297mm; position: relative; overflow: hidden; color: #fff; }
+  .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; }
+  .cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,25,50,.15) 0%, rgba(10,25,50,0) 30%, rgba(10,25,50,.25) 60%, rgba(10,25,50,.92) 100%); }
+  .cover .top { position: absolute; top: 18mm; left: 18mm; right: 18mm; font-size: 10pt; letter-spacing: .6mm; text-transform: uppercase; color: #18365E; font-weight: 700; }
+  .cover .title { position: absolute; top: 40mm; text-shadow: 0 0 6mm rgba(255,255,255,.55); left: 18mm; right: 18mm; text-align: center; }
+  .cover .title .kicker { font-size: 12pt; color: #18365E; font-weight: 700; letter-spacing: .4mm; }
+  .cover .title h1 { font-size: 44pt; margin: 3mm 0 2mm; color: #243F82; letter-spacing: -.5mm; }
+  .cover .title .sub { font-size: 14pt; color: #1D2B3F; font-weight: 600; }
+  .cover .bottom { position: absolute; bottom: 18mm; left: 18mm; right: 18mm; }
+  .cover .bottom .who { font-size: 15pt; font-weight: 700; }
+  .cover .bottom .meta { font-size: 10pt; opacity: .9; margin-top: 1.5mm; line-height: 1.6; }
+
+  /* Índice */
+  .toc { break-before: page; }
+  .toc h2 { break-before: avoid; }
+  .toc ol { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; align-items: baseline; margin: 0 0 0.9mm; font-size: 10pt; }
+  .toc li.main { font-weight: 700; color: var(--navy); margin-top: 2.2mm; font-size: 10.8pt; }
+  .toc li.sub { padding-left: 7mm; font-size: 9.8pt; }
+  .toc li .dots { flex: 1; border-bottom: 1.5px dotted #b8c4d6; margin: 0 2mm; transform: translateY(-1mm); }
+  .toc li .pg { min-width: 6mm; text-align: right; }

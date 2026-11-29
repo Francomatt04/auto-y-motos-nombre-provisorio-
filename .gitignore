@@ -52,3 +52,9 @@ app.*.map.json
 /ios/Flutter/Generated.xcconfig
 /ios/Flutter/flutter_export_environment.sh
 /ios/Flutter/ephemeral/
+
+# APK y archivos de entrega (el APK se publica como Release de GitHub)
+entrega/
+
+# Configuración local del asistente
+.claude/

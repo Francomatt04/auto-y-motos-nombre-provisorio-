@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de herramientas para crear una App — ¿Auto o Moto?</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 18mm 22mm 18mm;
+    @bottom-center {
+      content: counter(page);
+      font: 9pt "Segoe UI", Roboto, Arial, sans-serif;
+      color: #718096;
+    }
+    @bottom-left {
+      content: "¿Auto o Moto? · Manual de herramientas";
+      font: 8pt "Segoe UI", Roboto, Arial, sans-serif;
+      color: #a0aec0;
+    }
+  }
+  @page cover { margin: 0; @bottom-center { content: none; } @bottom-left { content: none; } }
+
+  :root {
+    --blue: #087CF5; --navy: #18365E; --ink: #1D2B3F; --muted: #5f6f86;
+    --line: #E4EAF2; --soft: #EEF5FF; --orange: #FF9A1F; --purple: #7C5CFC; --green: #20A875; --red: #E5484D;
+  }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.55 "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); margin: 0; }
+  h1, h2, h3, h4 { color: var(--navy); line-height: 1.2; break-after: avoid; }
+  h2 { font-size: 21pt; margin: 0 0 4mm; padding-bottom: 3mm; border-bottom: 3px solid var(--blue); break-before: page; }
+  h2 .num { color: var(--blue); margin-right: 3mm; }
+  h3 { font-size: 13.5pt; margin: 7mm 0 2mm; }
+  h4 { font-size: 11pt; margin: 5mm 0 1.5mm; }
+  p { margin: 0 0 3mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  code { font: 9pt Consolas, "Cascadia Mono", monospace; background: #f1f4f9; padding: 0.3mm 1.2mm; border-radius: 1mm; }
+  pre { font: 8.6pt/1.45 Consolas, "Cascadia Mono", monospace; background: #0f1d33; color: #e6edf7; padding: 3.5mm 4mm; border-radius: 2.5mm; white-space: pre-wrap; break-inside: avoid; margin: 0 0 4mm; }
+  pre .c { color: #7f95b5; }
+  pre .k { color: #ffb86b; }
+  pre .s { color: #8fe0a8; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.6pt; break-inside: avoid; }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 2mm 2.5mm; font-weight: 600; }
+  td { border-bottom: 1px solid var(--line); padding: 1.8mm 2.5mm; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafd; }
+  .box { border-radius: 3mm; padding: 3.5mm 4.5mm; margin: 0 0 4mm; break-inside: avoid; }
+  .tip { background: var(--soft); border-left: 4px solid var(--blue); }
+  .warn { background: #fff4e5; border-left: 4px solid var(--orange); }
+  .ok { background: #e8f7f0; border-left: 4px solid var(--green); }
+  .box b:first-child { color: var(--navy); }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 10mm; margin-bottom: 2.5mm; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; font-size: 9pt; display: flex; align-items: center; justify-content: center; }
+  .shots { display: flex; gap: 6mm; justify-content: center; margin: 3mm 0 5mm; break-inside: avoid; flex-wrap: wrap; }
+  .shot { text-align: center; width: 50mm; }
+  .shot img { width: 50mm; border-radius: 5mm; border: 1.2mm solid #1D2B3F; box-shadow: 0 2mm 5mm rgba(24,54,94,.18); display: block; }
+  .shot.sm, .shot.sm img { width: 39mm; }
+  .shot span { display: block; font-size: 8.5pt; color: var(--muted); margin-top: 2mm; }
+  .formula { text-align: center; font: 600 12pt Consolas, monospace; color: var(--navy); background: var(--soft); padding: 4mm; border-radius: 3mm; margin: 0 0 4mm; }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 700; padding: 0.4mm 2mm; border-radius: 5mm; background: var(--soft); color: var(--blue); }
+
+  /* Portada */
+  .cover { page: cover; height: 297mm; position: relative; overflow: hidden; color: #fff; }
+  .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; }
+  .cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,25,50,.15) 0%, rgba(10,25,50,0) 30%, rgba(10,25,50,.25) 60%, rgba(10,25,50,.92) 100%); }
+  .cover .top { position: absolute; top: 18mm; left: 18mm; right: 18mm; font-size: 10pt; letter-spacing: .6mm; text-transform: uppercase; color: #18365E; font-weight: 700; }
+  .cover .title { position: absolute; top: 40mm; text-shadow: 0 0 6mm rgba(255,255,255,.55); left: 18mm; right: 18mm; text-align: center; }
+  .cover .title .kicker { font-size: 12pt; color: #18365E; font-weight: 700; letter-spacing: .4mm; }
+  .cover .title h1 { font-size: 44pt; margin: 3mm 0 2mm; color: #243F82; letter-spacing: -.5mm; }
+  .cover .title .sub { font-size: 14pt; color: #1D2B3F; font-weight: 600; }
+  .cover .bottom { position: absolute; bottom: 18mm; left: 18mm; right: 18mm; }
+  .cover .bottom .who { font-size: 15pt; font-weight: 700; }
+  .cover .bottom .meta { font-size: 10pt; opacity: .9; margin-top: 1.5mm; line-height: 1.6; }
+
+  /* Índice */
+  .toc { break-before: page; }
+  .toc h2 { break-before: avoid; }
+  .toc ol { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; align-items: baseline; margin: 0 0 0.9mm; font-size: 10pt; }
+  .toc li.main { font-weight: 700; color: var(--navy); margin-top: 2.2mm; font-size: 10.8pt; }
+  .toc li.sub { padding-left: 7mm; font-size: 9.8pt; }
+  .toc li .dots { flex: 1; border-bottom: 1.5px dotted #b8c4d6; margin: 0 2mm; transform: translateY(-1mm); }
+  .toc li .pg { min-width: 6mm; text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- ======================= 1. PORTADA ======================= -->
+<section class="cover">
+  <img src="../../assets/images/splash.webp" alt="">
+  <div class="shade"></div>
+  <div class="top">Universidad Católica Argentina · Sede Mendoza</div>
+  <div class="title">
+    <div class="kicker">MANUAL DE HERRAMIENTAS PARA CREAR UNA APP</div>
+    <h1>¿Auto o moto?</h1>
+    <div class="sub">Cómo diseñamos, programamos, conectamos y publicamos<br>una app móvil con Flutter, Firebase y Visual Studio Code</div>
+  </div>
+  <div class="bottom">
+    <div class="who">Franco Sampirisi · Maximiliano Leyes</div>
+    <div class="meta">Licenciatura en Comunicación Digital e Interactiva<br>Trabajo Final · Desarrollo Web · Noviembre de 2026</div>
+  </div>
+</section>
+
+<!-- ======================= 2. ÍNDICE ======================= -->
+<section class="toc">
+  <h2>Índice</h2>
+  <ol>
+    <li class="main"><span>1. Introducción</span><span class="dots"></span><span class="pg" data-for="s1">3</span></li>
+    <li class="sub"><span>1.1 Descripción de la App</span><span class="dots"></span><span class="pg" data-for="s1-1">3</span></li>
+    <li class="sub"><span>1.2 Herramientas utilizadas</span><span class="dots"></span><span class="pg" data-for="s1-2">4</span></li>
+    <li class="sub"><span>1.3 Objetivo del manual</span><span class="dots"></span><span class="pg" data-for="s1-3">4</span></li>
+    <li class="main"><span>2. Requisitos previos</span><span class="dots"></span><span class="pg" data-for="s2">6</span></li>
+    <li class="sub"><span>2.1 Hardware y software necesarios</span><span class="dots"></span><span class="pg" data-for="s2-1">6</span></li>
+    <li class="sub"><span>2.2 Registro y acceso</span><span class="dots"></span><span class="pg" data-for="s2-2">7</span></li>
+    <li class="main"><span>3. Navegación en la plataforma</span><span class="dots"></span><span class="pg" data-for="s3">8</span></li>
+    <li class="sub"><span>3.1 Pantalla principal de Visual Studio Code</span><span class="dots"></span><span class="pg" data-for="s3-1">8</span></li>
+    <li class="sub"><span>3.2 Pantalla principal de la App</span><span class="dots"></span><span class="pg" data-for="s3-2">8</span></li>
+    <li class="sub"><span>3.3 Menú de navegación</span><span class="dots"></span><span class="pg" data-for="s3-3">9</span></li>
+    <li class="main"><span>4. Creación de un proyecto</span><span class="dots"></span><span class="pg" data-for="s4">11</span></li>
+    <li class="sub"><span>4.1 Iniciar un proyecto nuevo</span><span class="dots"></span><span class="pg" data-for="s4-1">11</span></li>
+    <li class="sub"><span>4.2 Configuración inicial del proyecto</span><span class="dots"></span><span class="pg" data-for="s4-2">11</span></li>
+    <li class="main"><span>5. Diseño de la interfaz de usuario</span><span class="dots"></span><span class="pg" data-for="s5">13</span></li>
+    <li class="sub"><span>5.1 Del prototipo en Figma al código</span><span class="dots"></span><span class="pg" data-for="s5-1">13</span></li>
+    <li class="sub"><span>5.2 Componentes UI</span><span class="dots"></span><span class="pg" data-for="s5-2">13</span></li>
+    <li class="sub"><span>5.3 Estilo y personalización</span><span class="dots"></span><span class="pg" data-for="s5-3">14</span></li>
+    <li class="main"><span>6. Funcionalidades y lógica de la App</span><span class="dots"></span><span class="pg" data-for="s6">15</span></li>
+    <li class="sub"><span>6.1 Agregar acciones</span><span class="dots"></span><span class="pg" data-for="s6-1">15</span></li>
+    <li class="sub"><span>6.2 El motor de cálculo del costo real</span><span class="dots"></span><span class="pg" data-for="s6-2">15</span></li>
+    <li class="sub"><span>6.3 Manejo de la base de datos (Firebase)</span><span class="dots"></span><span class="pg" data-for="s6-3">16</span></li>
+    <li class="sub"><span>6.4 Uso de APIs externas</span><span class="dots"></span><span class="pg" data-for="s6-4">17</span></li>
+    <li class="main"><span>7. Prueba y depuración</span><span class="dots"></span><span class="pg" data-for="s7">19</span></li>
+    <li class="sub"><span>7.1 Probar en el navegador</span><span class="dots"></span><span class="pg" data-for="s7-1">19</span></li>
+    <li class="sub"><span>7.2 Probar en un emulador</span><span class="dots"></span><span class="pg" data-for="s7-2">19</span></li>
+    <li class="sub"><span>7.3 Errores comunes y soluciones</span><span class="dots"></span><span class="pg" data-for="s7-3">19</span></li>
+    <li class="main"><span>8. Publicación de la aplicación</span><span class="dots"></span><span class="pg" data-for="s8">21</span></li>
+    <li class="sub"><span>8.1 Preparativos para la publicación</span><span class="dots"></span><span class="pg" data-for="s8-1">21</span></li>
+    <li class="sub"><span>8.2 Generar el APK</span><span class="dots"></span><span class="pg" data-for="s8-2">21</span></li>
+    <li class="sub"><span>8.3 Publicación en tiendas y en la web</span><span class="dots"></span><span class="pg" data-for="s8-3">21</span></li>
+    <li class="main"><span>9. Recursos adicionales y soporte</span><span class="dots"></span><span class="pg" data-for="s9">23</span></li>
+    <li class="sub"><span>9.1 Tutoriales y documentación oficial</span><span class="dots"></span><span class="pg" data-for="s9-1">23</span></li>
+    <li class="sub"><span>9.2 Foros y comunidades</span><span class="dots"></span><span class="pg" data-for="s9-2">23</span></li>
+    <li class="main"><span>Anexo: pantallas de la App</span><span class="dots"></span><span class="pg" data-for="s10">24</span></li>
+  </ol>
+</section>
+
+<!-- ======================= 1. INTRODUCCIÓN ======================= -->
+<section>
+  <h2 id="s1"><span class="num">1</span>Introducción <!--§s1--></h2>
+
+  <h3 id="s1-1">1.1 Descripción de la App <!--§s1-1--></h3>
+  <p><b>¿Auto o Moto?</b> es una aplicación móvil que calcula el <b>costo real por kilómetro</b> de los vehículos de una persona. Cuando alguien calcula lo que le sale un viaje, normalmente cuenta solo la nafta; pero cada kilómetro también gasta aceite, cubiertas, frenos, filtros y service. Ese desgaste se paga meses después y nadie lo asocia con los viajes que lo generaron.</p>
+  <p>La App suma las dos cosas —combustible y desgaste— y, antes de cada viaje, compara cuánto costaría hacerlo en auto y cuánto en moto, consulta el clima y recomienda la mejor opción con una explicación.</p>
+
+  <h4>¿Para quién está dirigida?</h4>
+  <p>Personas de 20 a 45 años del Gran Mendoza que tienen <b>un auto y una moto</b> y se mueven a diario: estudiantes universitarios, trabajadores con recorridos frecuentes y hogares con vehículos compartidos. Es un público sensible al costo de vida, acostumbrado a comparar precios, pero sin herramientas para medir el gasto real de sus propios vehículos.</p>
+
+  <h4>Principales características</h4>
+  <ul>
+    <li><b>Registro e inicio de sesión</b> con correo, con datos guardados en la nube.</li>
+    <li><b>Carga de vehículos</b> con consumo, tipo de combustible y una lista de mantenimiento (costo y vida útil de cada pieza).</li>
+    <li><b>Costo real por km</b> = combustible + desgaste, para cada vehículo.</li>
+    <li><b>Planificador de viajes</b>: estima la distancia, calcula el costo en auto y en moto, el tiempo y los gastos de peaje y estacionamiento.</li>
+    <li><b>Clima en tiempo real</b> con alerta si no conviene ir en moto (lluvia, tormenta, viento, frío o calor extremo).</li>
+    <li><b>Historial y estadísticas</b>: gasto por vehículo, en qué se fue la plata y cuánto se ahorró.</li>
+    <li><b>Avisos de mantenimiento</b> cuando una pieza está por cumplir su vida útil.</li>
+  </ul>
+
+  <div class="shots">
+    <div class="shot sm"><img src="img/01_portada.png"><span>Portada</span></div>
+    <div class="shot sm"><img src="img/06_inicio.png"><span>Inicio</span></div>
+    <div class="shot sm"><img src="img/14_resultado.png"><span>Resultado de un viaje</span></div>
+  </div>
+
+  <h3 id="s1-2">1.2 Herramientas utilizadas <!--§s1-2--></h3>
+  <p>Este manual explica las herramientas con las que construimos la App y cómo usarlas para crear una aplicación móvil propia. Todas son gratuitas para uso académico.</p>
+  <table>
+    <tr><th style="width:24%">Herramienta</th><th style="width:22%">Tipo</th><th>Para qué la usamos</th></tr>
+    <tr><td><b>Figma</b></td><td>Diseño / prototipo</td><td>Diseñar las 29 pantallas del prototipo antes de programar.</td></tr>
+    <tr><td><b>Flutter</b> + <b>Dart</b></td><td>Framework y lenguaje</td><td>Programar una sola vez la App para Android, iPhone y web.</td></tr>
+    <tr><td><b>Visual Studio Code</b></td><td>Editor de código</td><td>Escribir el código, ejecutar la App y ver los errores.</td></tr>
+    <tr><td><b>Claude Code</b> (IA)</td><td>Asistente de programación</td><td>Generar y revisar código a partir de instrucciones en lenguaje natural (<i>vibe coding</i>), dentro de VS Code.</td></tr>
+    <tr><td><b>Firebase</b> (Google)</td><td>Backend en la nube</td><td>Authentication (usuarios) y Cloud Firestore (base de datos).</td></tr>
+    <tr><td><b>Open-Meteo</b></td><td>API externa</td><td>Clima actual y búsqueda de localidades para estimar distancias.</td></tr>
+    <tr><td><b>Android SDK</b></td><td>Kit de Google</td><td>Compilar el archivo instalable <code>.apk</code>.</td></tr>
+    <tr><td><b>Appetize.io</b></td><td>Emulador en la nube</td><td>Probar el APK en un Android virtual desde el navegador.</td></tr>
+    <tr><td><b>GitHub</b></td><td>Repositorio</td><td>Guardar el código, compartirlo y publicar la versión web.</td></tr>
+  </table>
+
+  <h3 id="s1-3">1.3 Objetivo del manual <!--§s1-3--></h3>
+  <p>El propósito de este manual es <b>guiar a cualquier persona —aunque no sea programadora— para crear una aplicación móvil</b> con las mismas herramientas que usamos en ¿Auto o Moto?: desde instalar el entorno y crear el proyecto, hasta diseñar las pantallas, conectar una base de datos, probarla en un emulador y publicarla. Cada paso usa nuestra App como ejemplo concreto.</p>
+  <div class="box tip"><b>Cómo leer este manual.</b> Los recuadros azules son consejos; los naranjas, advertencias; los bloques oscuros contienen comandos o código para copiar tal cual.</div>
+</section>
+
+<!-- ======================= 2. REQUISITOS ======================= -->
+<section>
+  <h2 id="s2"><span class="num">2</span>Requisitos previos <!--§s2--></h2>
+
+  <h3 id="s2-1">2.1 Hardware y software necesarios <!--§s2-1--></h3>
+  <h4>Computadora para desarrollar</h4>
+  <table>
+    <tr><th style="width:30%">Componente</th><th style="width:30%">Mínimo</th><th>Recomendado</th></tr>
+    <tr><td>Sistema operativo</td><td>Windows 10 (64 bits)</td><td>Windows 11 o macOS</td></tr>
+    <tr><td>Procesador</td><td>4 núcleos</td><td>6 núcleos con virtualización (Intel VT-x / AMD SVM)</td></tr>
+    <tr><td>Memoria RAM</td><td>8 GB</td><td>16 GB</td></tr>
+    <tr><td>Espacio libre en disco</td><td>15 GB</td><td>30 GB (SDK de Android, emulador y caché)</td></tr>
+    <tr><td>Conexión a internet</td><td colspan="2">Necesaria para descargar herramientas, usar Firebase y las APIs.</td></tr>
+  </table>
+  <h4>Celular para probar (opcional)</h4>
+  <p>Cualquier Android 7.0 o superior. La App también se puede probar sin celular, en el navegador o en un emulador (ver capítulo 7).</p>
+
+  <h4>Software a instalar</h4>
+  <table>
+    <tr><th style="width:28%">Programa</th><th>Dónde se descarga</th><th style="width:30%">Comentario</th></tr>
+    <tr><td>Flutter SDK (incluye Dart)</td><td><code>docs.flutter.dev/get-started/install</code></td><td>Descomprimir y agregar <code>flutter\bin</code> al PATH.</td></tr>
+    <tr><td>Visual Studio Code</td><td><code>code.visualstudio.com</code></td><td>Instalar las extensiones <b>Flutter</b> y <b>Dart</b>.</td></tr>
+    <tr><td>Android SDK + NDK</td><td>Android Studio o la herramienta de línea de comandos de Android</td><td>Necesarios para generar el APK.</td></tr>
+    <tr><td>Google Chrome</td><td><code>google.com/chrome</code></td><td>Para probar la versión web.</td></tr>
+    <tr><td>Git</td><td><code>git-scm.com</code></td><td>Para subir el código a GitHub.</td></tr>
+  </table>
+  <p>Para verificar que todo quedó instalado, abrí una terminal y ejecutá:</p>
+  <pre>flutter doctor</pre>
+  <p>El comando revisa cada herramienta y marca con <b>[√]</b> lo que está bien y con <b>[X]</b> lo que falta.</p>
+  <div class="box warn"><b>Importante en Windows.</b> Para compilar apps que usan paquetes como Firebase hay que activar el <b>Modo de desarrollador</b>: Configuración → Sistema → Para programadores → Modo de desarrollador.</div>
+
+  <h3 id="s2-2">2.2 Registro y acceso <!--§s2-2--></h3>
+  <h4>Cuentas que necesitás</h4>
+  <ol class="steps">
+    <li><b>Cuenta de Google.</b> Con ella entrás a <b>Firebase</b> (<code>console.firebase.google.com</code>) sin registrarte aparte.</li>
+    <li><b>Cuenta de GitHub</b> (<code>github.com/signup</code>) para guardar el código y publicar la versión web.</li>
+    <li><b>Cuenta de Appetize</b> (<code>appetize.io</code>), se puede crear con Google. El plan gratuito da 30 minutos de emulador por mes.</li>
+    <li><b>Cuenta de Figma</b> (<code>figma.com</code>) para diseñar el prototipo.</li>
+  </ol>
+  <h4>Registro y acceso dentro de la App</h4>
+  <p>La primera vez, la App muestra la portada y una presentación de tres páginas. Después aparece la pantalla de acceso, con tres opciones:</p>
+  <ul>
+    <li><b>Iniciar sesión</b> con correo y contraseña.</li>
+    <li><b>Registrarte</b>: nombre, correo y contraseña (mínimo 6 caracteres). La App confirma la cuenta y envía un correo de verificación.</li>
+    <li><b>Explorar demo sin cuenta</b>: entra con datos de ejemplo que no se guardan.</li>
+  </ul>
+  <p>Si olvidás la contraseña, “¿Olvidaste tu contraseña?” envía un enlace al correo para crear una nueva.</p>
+  <div class="shots">
+    <div class="shot sm"><img src="img/03_login.png"><span>Inicio de sesión</span></div>
+    <div class="shot sm"><img src="img/04_registro.png"><span>Registro</span></div>
+    <div class="shot sm"><img src="img/05_cuenta_creada.png"><span>Cuenta creada</span></div>
+  </div>
+</section>
+
+<!-- ======================= 3. NAVEGACIÓN ======================= -->
+<section>
+  <h2 id="s3"><span class="num">3</span>Navegación en la plataforma <!--§s3--></h2>
+
+  <h3 id="s3-1">3.1 Pantalla principal de Visual Studio Code <!--§s3-1--></h3>
+  <p>Visual Studio Code (VS Code) es el “taller” donde se construye la App. Su pantalla se divide en cinco zonas:</p>
+  <table>
+    <tr><th style="width:28%">Zona</th><th style="width:20%">Ubicación</th><th>Para qué sirve</th></tr>
+    <tr><td><b>Barra de actividades</b></td><td>Columna izquierda</td><td>Íconos para cambiar de panel: Explorador, Buscar, Control de código (Git), Ejecutar y depurar, Extensiones.</td></tr>
+    <tr><td><b>Explorador</b></td><td>Panel izquierdo</td><td>Muestra las carpetas y archivos del proyecto (<code>lib</code>, <code>android</code>, <code>pubspec.yaml</code>…).</td></tr>
+    <tr><td><b>Editor</b></td><td>Centro</td><td>Donde se escribe el código. Marca errores en rojo y sugiere completar mientras escribís.</td></tr>
+    <tr><td><b>Panel inferior</b></td><td>Abajo</td><td><b>Terminal</b> (para escribir comandos como <code>flutter run</code>), <b>Problemas</b> (errores) y <b>Consola de depuración</b>.</td></tr>
+    <tr><td><b>Barra de estado</b></td><td>Borde inferior</td><td>Muestra el dispositivo elegido para ejecutar (Chrome, emulador, celular) y la rama de Git.</td></tr>
+  </table>
+  <h4>Barra de herramientas y comandos útiles</h4>
+  <table>
+    <tr><th style="width:36%">Acción</th><th style="width:22%">Atajo</th><th>Qué hace</th></tr>
+    <tr><td>Paleta de comandos</td><td><code>Ctrl + Shift + P</code></td><td>Busca cualquier acción: “Flutter: New Project”, “Flutter: Select Device”…</td></tr>
+    <tr><td>Ejecutar la App</td><td><code>F5</code></td><td>Compila y abre la App en el dispositivo elegido.</td></tr>
+    <tr><td>Hot reload (recarga rápida)</td><td><code>Ctrl + S</code> al guardar</td><td>Aplica los cambios de diseño en un segundo, sin cerrar la App.</td></tr>
+    <tr><td>Abrir terminal</td><td><code>Ctrl + ñ</code></td><td>Abre la terminal integrada.</td></tr>
+    <tr><td>Buscar archivo</td><td><code>Ctrl + P</code></td><td>Abre cualquier archivo escribiendo parte de su nombre.</td></tr>
+  </table>
+  <div class="box tip"><b>Asistente de IA.</b> En VS Code usamos Claude Code como asistente: se le describe en castellano lo que se quiere (“agregá una pantalla de historial con filtro por auto o moto”) y propone o escribe el código. Siempre hay que leer y probar lo que genera.</div>
+
+  <h3 id="s3-2">3.2 Pantalla principal de la App <!--§s3-2--></h3>
+  <p>La pantalla <b>Inicio</b> es el panel de control del usuario:</p>
+  <div class="twocol">
+    <div>
+      <ul>
+        <li><b>Saludo y clima</b> de Mendoza en tiempo real.</li>
+        <li><b>Tarjeta “¿Auto o moto?”</b>: el acceso directo para planificar un viaje.</li>
+        <li><b>Gastado este mes</b> y <b>ahorro del mes</b>.</li>
+        <li><b>Avisos de mantenimiento</b> próximos.</li>
+        <li><b>Tus vehículos</b> con su costo real por km (azul = auto, naranja = moto).</li>
+        <li><b>Últimos viajes</b> con lo que costaron y lo que se ahorró.</li>
+      </ul>
+    </div>
+    <div class="shots" style="margin:0"><div class="shot"><img src="img/06_inicio.png"><span>Pantalla de Inicio</span></div></div>
+  </div>
+
+  <h3 id="s3-3">3.3 Menú de navegación <!--§s3-3--></h3>
+  <p>Abajo de todo hay una barra con cinco opciones que está siempre visible:</p>
+  <table>
+    <tr><th style="width:22%">Opción</th><th>Función principal</th></tr>
+    <tr><td><b>Inicio</b></td><td>Resumen del mes, vehículos y últimos viajes.</td></tr>
+    <tr><td><b>Vehículos</b></td><td>Lista de autos y motos. Agregar, editar o eliminar; ver el detalle y el mantenimiento.</td></tr>
+    <tr><td><b>Planificar</b> (+)</td><td>Abre el formulario de nuevo viaje y calcula la comparación.</td></tr>
+    <tr><td><b>Estadísticas</b></td><td>Gasto por vehículo, en qué se fue la plata y evolución de los últimos 6 meses.</td></tr>
+    <tr><td><b>Perfil</b></td><td>Datos de la cuenta, historial, precios de combustible, ayuda, compartir, calificar y cerrar sesión.</td></tr>
+  </table>
+  <div class="shots">
+    <div class="shot sm"><img src="img/07_vehiculos.png"><span>Vehículos</span></div>
+    <div class="shot sm"><img src="img/08_estadisticas.png"><span>Estadísticas</span></div>
+    <div class="shot sm"><img src="img/09_perfil.png"><span>Perfil</span></div>
+  </div>
+</section>
+
+<!-- ======================= 4. CREACIÓN ======================= -->
+<section>
+  <h2 id="s4"><span class="num">4</span>Creación de un proyecto <!--§s4--></h2>
+
+  <h3 id="s4-1">4.1 Iniciar un proyecto nuevo <!--§s4-1--></h3>
+  <p>Flutter no tiene plantillas “de tienda” como los creadores visuales: cada proyecto arranca desde una plantilla mínima (una App de ejemplo con un contador) que después se reemplaza por el diseño propio. Hay dos formas de crearlo:</p>
+  <h4>Opción A — desde VS Code</h4>
+  <ol class="steps">
+    <li>Abrí la paleta de comandos con <code>Ctrl + Shift + P</code>.</li>
+    <li>Escribí <b>Flutter: New Project</b> y elegí <b>Application</b> (la plantilla con ejemplo) o <b>Empty Application</b> (desde cero).</li>
+    <li>Elegí la carpeta donde guardarlo.</li>
+    <li>Escribí el nombre en minúsculas y con guiones bajos: <code>auto_o_moto</code>.</li>
+    <li>VS Code crea todas las carpetas y abre <code>lib/main.dart</code>.</li>
+  </ol>
+  <h4>Opción B — desde la terminal</h4>
+  <pre>flutter create --org com.example --project-name auto_o_moto auto_o_moto
+cd auto_o_moto
+flutter run -d chrome   <span class="c"># la abre en el navegador</span></pre>
+
+  <h3 id="s4-2">4.2 Configuración inicial del proyecto <!--§s4-2--></h3>
+  <p>Estos son los datos que identifican la App y dónde se cambian:</p>
+  <table>
+    <tr><th style="width:26%">Dato</th><th style="width:36%">Archivo</th><th>Valor en ¿Auto o Moto?</th></tr>
+    <tr><td>Nombre interno, descripción y versión</td><td><code>pubspec.yaml</code></td><td><code>auto_o_moto</code> · versión <code>1.1.0+2</code></td></tr>
+    <tr><td>Nombre visible en el celular</td><td><code>android/app/src/main/AndroidManifest.xml</code> (<code>android:label</code>)</td><td>¿Auto o Moto?</td></tr>
+    <tr><td>Identificador único (paquete)</td><td><code>android/app/build.gradle.kts</code> (<code>applicationId</code>)</td><td><code>com.example.auto_o_moto</code></td></tr>
+    <tr><td>Permisos</td><td><code>AndroidManifest.xml</code></td><td>Internet y ubicación</td></tr>
+    <tr><td>Imágenes de la App</td><td><code>assets/images/</code> + sección <code>assets</code> de <code>pubspec.yaml</code></td><td>Foto de la portada</td></tr>
+  </table>
+  <h4>Agregar paquetes (librerías)</h4>
+  <p>Las funciones que Flutter no trae de fábrica se agregan como paquetes desde <code>pub.dev</code>. Nosotros usamos:</p>
+  <pre>flutter pub add firebase_core firebase_auth cloud_firestore   <span class="c"># Firebase</span>
+flutter pub add http geolocator                              <span class="c"># clima y ubicación</span></pre>
+  <h4>Organización de las carpetas</h4>
+  <p>Ordenamos el código en carpetas según su función. Así es fácil encontrar cada parte:</p>
+  <pre>lib/
+├── main.dart            <span class="c"># arranca Firebase y la App</span>
+├── app.dart             <span class="c"># flujo: portada → presentación → cuenta → App</span>
+├── theme.dart           <span class="c"># colores y estilos</span>
+├── firebase_options.dart<span class="c"> # datos de conexión con Firebase</span>
+├── models/              <span class="c"># vehículos, mantenimiento y viajes</span>
+├── services/            <span class="c"># Firebase, cálculo de costos, clima y ubicación</span>
+├── state/               <span class="c"># estado central sincronizado con la base de datos</span>
+├── screens/             <span class="c"># todas las pantallas</span>
+├── widgets/             <span class="c"># botones, tarjetas y gráficos reutilizables</span>
+└── utils/               <span class="c"># formato de dinero, fechas y números</span></pre>
+</section>
+
+<!-- ======================= 5. DISEÑO ======================= -->
+<section>
+  <h2 id="s5"><span class="num">5</span>Diseño de la interfaz de usuario <!--§s5--></h2>
+
+  <h3 id="s5-1">5.1 Del prototipo en Figma al código <!--§s5-1--></h3>
+  <p>Flutter no tiene un editor de “arrastrar y soltar”: la interfaz se escribe con código. Por eso el trabajo visual se hace en dos etapas:</p>
+  <ol class="steps">
+    <li><b>Diseño en Figma</b> (el editor visual): ahí se arrastran y acomodan botones, textos e imágenes en cada pantalla. Nuestro prototipo tiene 29 pantallas: portada, login, registro, inicio, vehículos, viaje, resultado, alerta de clima, estadísticas, perfil, etc.</li>
+    <li><b>Traducción a Flutter</b>: cada elemento de Figma se convierte en un <i>widget</i> (un bloque de la interfaz). Con el asistente de IA se puede pedir “armá esta pantalla como en la captura” y después ajustar.</li>
+    <li><b>Hot reload</b>: al guardar el archivo, la App se actualiza en un segundo, así que se puede ajustar el diseño viendo el resultado en vivo, casi como en un editor visual.</li>
+  </ol>
+  <div class="box tip"><b>Exportar imágenes de Figma.</b> Seleccioná la imagen → panel derecho → <b>Export</b> → elegí <b>2x</b> y <b>PNG</b>. Guardala en <code>assets/images/</code> y declarala en <code>pubspec.yaml</code>. Así incorporamos la foto de la portada.</div>
+  <div class="shots">
+    <div class="shot sm"><img src="img/01_portada.png"><span>Portada (foto de Figma)</span></div>
+    <div class="shot sm"><img src="img/02_presentacion.png"><span>Presentación</span></div>
+    <div class="shot sm"><img src="img/10_mi_auto.png"><span>Mi auto</span></div>
+  </div>
+
+  <h3 id="s5-2">5.2 Componentes UI <!--§s5-2--></h3>
+  <p>Estos son los componentes (widgets) que más usamos y dónde aparecen en la App:</p>
+  <table>
+    <tr><th style="width:26%">Componente</th><th style="width:34%">Qué es</th><th>Ejemplo en la App</th></tr>
+    <tr><td><code>Text</code></td><td>Un texto con estilo</td><td>Títulos, montos, explicaciones.</td></tr>
+    <tr><td><code>FilledButton</code> / <code>OutlinedButton</code></td><td>Botón principal / secundario</td><td>“Calcular costo real”, “Guardar: voy en moto”.</td></tr>
+    <tr><td><code>TextFormField</code></td><td>Campo para escribir, con validación</td><td>Correo, destino, distancia, consumo.</td></tr>
+    <tr><td><code>DropdownButtonFormField</code></td><td>Lista desplegable</td><td>Elegir qué auto y qué moto comparar.</td></tr>
+    <tr><td><code>SegmentedButton</code></td><td>Selector de opciones</td><td>Auto / Moto; Este mes / 3 meses / Este año.</td></tr>
+    <tr><td><code>Image.asset</code></td><td>Imagen guardada en la App</td><td>Foto de la portada.</td></tr>
+    <tr><td><code>Icon</code></td><td>Íconos de Material Design</td><td>Auto, moto, clima, mantenimiento.</td></tr>
+    <tr><td><code>ListView</code></td><td>Lista con desplazamiento</td><td>Vehículos, historial, mantenimiento.</td></tr>
+    <tr><td><code>NavigationBar</code></td><td>Barra inferior de navegación</td><td>Inicio · Vehículos · Planificar · Estadísticas · Perfil.</td></tr>
+    <tr><td><code>AlertDialog</code> / <code>BottomSheet</code></td><td>Ventana emergente / panel inferior</td><td>Confirmar borrado, registrar un mantenimiento.</td></tr>
+    <tr><td><code>CustomPaint</code></td><td>Dibujo libre</td><td>Gráfico de anillo de las estadísticas.</td></tr>
+  </table>
+  <p>Además creamos componentes propios reutilizables en <code>widgets/common.dart</code>: <code>AppCard</code> (tarjeta), <code>MetricCard</code> (métrica), <code>InfoBanner</code> (aviso de color), <code>VehicleTile</code>, <code>TripTile</code>, <code>DonutChart</code> y <code>MonthlyBars</code>.</p>
+
+  <h3 id="s5-3">5.3 Estilo y personalización <!--§s5-3--></h3>
+  <p>Todos los colores y estilos están en un solo archivo, <code>lib/theme.dart</code>. Si se cambia un color ahí, cambia en toda la App:</p>
+  <pre><span class="k">class</span> AppColors {
+  <span class="k">static const</span> blue   = Color(<span class="s">0xFF087CF5</span>); <span class="c">// color principal y del auto</span>
+  <span class="k">static const</span> navy   = Color(<span class="s">0xFF18365E</span>); <span class="c">// títulos</span>
+  <span class="k">static const</span> orange = Color(<span class="s">0xFFFF9A1F</span>); <span class="c">// la moto</span>
+  <span class="k">static const</span> purple = Color(<span class="s">0xFF7C5CFC</span>); <span class="c">// el desgaste</span>
+  <span class="k">static const</span> green  = Color(<span class="s">0xFF20A875</span>); <span class="c">// ahorro</span>
+}</pre>
+  <ul>
+    <li><b>Tipografía:</b> Roboto, la fuente estándar de Android (se define con <code>fontFamily</code>).</li>
+    <li><b>Botones y campos:</b> esquinas redondeadas de 14 px, definidos una sola vez en el tema.</li>
+    <li><b>Código de color:</b> azul para el auto, naranja para la moto y violeta para el desgaste, en todas las pantallas y gráficos.</li>
+    <li><b>Adaptable:</b> en el celular ocupa toda la pantalla; en una computadora se muestra dentro de un marco de celular.</li>
+  </ul>
+</section>
+
+<!-- ======================= 6. LÓGICA ======================= -->
+<section>
+  <h2 id="s6"><span class="num">6</span>Funcionalidades y lógica de la App <!--§s6--></h2>
+
+  <h3 id="s6-1">6.1 Agregar acciones <!--§s6-1--></h3>
+  <p>Cada botón tiene una propiedad <code>onPressed</code> que indica qué pasa al tocarlo. Por ejemplo, el botón de la barra que abre el planificador:</p>
+  <pre>FilledButton(
+  onPressed: () =&gt; Navigator.push(               <span class="c">// abrir otra pantalla</span>
+    context,
+    MaterialPageRoute(builder: (_) =&gt; TripFormScreen(store: store)),
+  ),
+  child: Text(<span class="s">'Planificar viaje'</span>),
+)</pre>
+  <p>Los formularios usan <b>validadores</b>: si la distancia está vacía, el campo se pone rojo con el mensaje “Ingresá los km” y no deja avanzar.</p>
+  <div class="shots">
+    <div class="shot sm"><img src="img/13_nuevo_viaje.png"><span>Nuevo viaje</span></div>
+    <div class="shot sm"><img src="img/12_agregar_vehiculo.png"><span>Agregar vehículo</span></div>
+    <div class="shot sm"><img src="img/11_mi_moto.png"><span>Mantenimiento de la moto</span></div>
+  </div>
+
+  <h3 id="s6-2">6.2 El motor de cálculo del costo real <!--§s6-2--></h3>
+  <p>Es el corazón de la App (<code>services/cost_calculator.dart</code>). Para cada vehículo:</p>
+  <div class="formula">costo_km = consumo ÷ 100 × precio_litro  +  Σ ( costo_ítem ÷ vida_útil_km )</div>
+  <p>Con los valores de referencia de Mendoza (nafta súper $2.100/L):</p>
+  <table>
+    <tr><th>Costo por kilómetro</th><th>Automóvil</th><th>Motocicleta</th><th>Relación</th></tr>
+    <tr><td>Solo combustible</td><td>$147</td><td>$46</td><td>3,2 : 1</td></tr>
+    <tr><td>Desgaste amortizado</td><td>$73</td><td>$55</td><td>1,3 : 1</td></tr>
+    <tr><td><b>Costo real total</b></td><td><b>$220</b></td><td><b>$101</b></td><td><b>2,2 : 1</b></td></tr>
+  </table>
+  <p>El costo de un viaje es <code>km × costo_km + peaje + estacionamiento</code>. La App compara ambos vehículos, estima el tiempo con una velocidad promedio y recomienda el más barato, salvo que el clima desaconseje la moto.</p>
+
+  <h3 id="s6-3">6.3 Manejo de la base de datos (Firebase) <!--§s6-3--></h3>
+  <p>Firebase nos da, sin programar un servidor, el registro de usuarios y una base de datos en tiempo real.</p>
+  <h4>Paso a paso para conectarla</h4>
+  <ol class="steps">
+    <li>En <code>console.firebase.google.com</code>: <b>Agregar proyecto</b> → nombre <code>auto-o-moto</code>.</li>
+    <li><b>Authentication</b> → Comenzar → Método de acceso → activar <b>Correo electrónico/contraseña</b>.</li>
+    <li><b>Firestore Database</b> → Crear base de datos → edición Standard → ubicación <code>southamerica-east1 (São Paulo)</code> → modo producción.</li>
+    <li>Pestaña <b>Reglas</b>: pegar las reglas de seguridad (abajo) y <b>Publicar</b>.</li>
+    <li><b>Configuración del proyecto</b> → Tus apps → registrar una app <b>Android</b> (paquete <code>com.example.auto_o_moto</code>) y una <b>Web</b>.</li>
+    <li>Copiar los datos de configuración (apiKey, appId, projectId…) en <code>lib/firebase_options.dart</code>.</li>
+    <li>En el código, iniciar Firebase al arrancar la App: <code>await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);</code></li>
+  </ol>
+  <h4>Estructura de los datos</h4>
+  <pre>users/{uid}                  <span class="c">→ nombre, email, precios de combustible</span>
+users/{uid}/vehicles/{id}    <span class="c">→ tipo, nombre, consumo, kilometraje, mantenimiento[]</span>
+users/{uid}/trips/{id}       <span class="c">→ origen, destino, km, costos auto/moto, vehículo usado, clima</span>
+users/{uid}/feedback/{id}    <span class="c">→ calificaciones de la App</span></pre>
+  <h4>Reglas de seguridad</h4>
+  <pre>match /users/{userId} {
+  allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;
+  match /{subcoleccion}/{docId} {
+    allow read, write: if request.auth != null &amp;&amp; request.auth.uid == userId;
+  }
+}</pre>
+  <p>Así cada persona solo puede leer y modificar sus propios datos.</p>
+  <h4>Guardar y leer datos desde la App</h4>
+  <pre><span class="c">// Guardar un viaje</span>
+<span class="k">await</span> FirebaseFirestore.instance
+    .collection(<span class="s">'users'</span>).doc(uid).collection(<span class="s">'trips'</span>)
+    .add(viaje.toMap());
+
+<span class="c">// Escuchar los vehículos en tiempo real</span>
+FirebaseFirestore.instance.collection(<span class="s">'users'</span>).doc(uid).collection(<span class="s">'vehicles'</span>)
+    .snapshots().listen((datos) { <span class="c">/* se redibuja la pantalla */</span> });</pre>
+
+  <h3 id="s6-4">6.4 Uso de APIs externas <!--§s6-4--></h3>
+  <p>Una API es un servicio de internet al que la App le pide datos. Usamos <b>Open-Meteo</b>, gratuita y sin clave:</p>
+  <table>
+    <tr><th style="width:24%">API</th><th style="width:40%">Dirección</th><th>Para qué</th></tr>
+    <tr><td>Pronóstico</td><td><code>api.open-meteo.com/v1/forecast</code></td><td>Temperatura, lluvia, viento y código de clima actual.</td></tr>
+    <tr><td>Geocodificación</td><td><code>geocoding-api.open-meteo.com/v1/search</code></td><td>Convertir “Luján de Cuyo” en coordenadas para estimar la distancia.</td></tr>
+    <tr><td>Ubicación del celular</td><td>paquete <code>geolocator</code></td><td>Botón “Usar mi ubicación” como origen.</td></tr>
+  </table>
+  <pre><span class="k">final</span> respuesta = <span class="k">await</span> http.get(Uri.https(<span class="s">'api.open-meteo.com'</span>, <span class="s">'/v1/forecast'</span>, {
+  <span class="s">'latitude'</span>: <span class="s">'-32.89'</span>, <span class="s">'longitude'</span>: <span class="s">'-68.85'</span>,
+  <span class="s">'current'</span>: <span class="s">'temperature_2m,precipitation,weather_code,wind_speed_10m'</span>,
+}));</pre>
+  <p>La App desaconseja la moto si hay <b>lluvia, tormenta o nieve</b>, <b>60 % o más de probabilidad de lluvia</b>, <b>viento de 40 km/h o más</b>, o temperaturas de <b>3 °C o menos</b> o <b>38 °C o más</b>. La distancia se estima en línea recta (fórmula de Haversine) × 1,3, porque las calles no son rectas.</p>
+  <div class="shots">
+    <div class="shot sm"><img src="img/14_resultado.png"><span>Clima favorable</span></div>
+    <div class="shot sm"><img src="img/15_alerta_clima.png"><span>Alerta de clima</span></div>
+  </div>
+</section>
+
+<!-- ======================= 7. PRUEBAS ======================= -->
+<section>
+  <h2 id="s7"><span class="num">7</span>Prueba y depuración <!--§s7--></h2>
+
+  <h3 id="s7-1">7.1 Probar en el navegador <!--§s7-1--></h3>
+  <p>Es la forma más rápida y no necesita emulador:</p>
+  <pre>flutter run -d chrome</pre>
+  <p>Mientras está abierta, en la terminal: <code>r</code> recarga los cambios (hot reload), <code>R</code> reinicia la App y <code>q</code> la cierra. También se revisa el código sin ejecutarlo:</p>
+  <pre>flutter analyze   <span class="c"># busca errores y malas prácticas</span>
+flutter test      <span class="c"># corre las pruebas automáticas</span></pre>
+
+  <h3 id="s7-2">7.2 Probar en un emulador <!--§s7-2--></h3>
+  <h4>Emulador de Android en la computadora</h4>
+  <p>Se crea desde Android Studio (Device Manager) o con <code>flutter emulators --create</code>, y se ejecuta con <code>flutter run</code>. Requiere que el procesador tenga la <b>virtualización</b> activada en la BIOS (Intel VT-x o AMD SVM) y la característica de Windows <b>Plataforma del hipervisor de Windows</b>.</p>
+  <h4>Emulador en la nube: Appetize.io (la opción que usamos)</h4>
+  <ol class="steps">
+    <li>Generar el APK (ver 8.2).</li>
+    <li>Entrar a <code>appetize.io</code> con tu cuenta y tocar <b>Upload app</b>.</li>
+    <li>Arrastrar el archivo <code>.apk</code> y esperar a que suba.</li>
+    <li>Elegir el dispositivo (por ejemplo Pixel 7 con Android 13) y tocar <b>Play</b>.</li>
+    <li>La App funciona dentro del navegador: se usa con el mouse y el teclado de la PC.</li>
+  </ol>
+  <div class="box warn"><b>Ojo con el traductor de Chrome.</b> Si Chrome traduce Appetize al español, la página se rompe con “Algo salió mal”. Desactivá la traducción para ese sitio.</div>
+
+  <h3 id="s7-3">7.3 Errores comunes y soluciones <!--§s7-3--></h3>
+  <p>Estos son problemas reales que tuvimos durante el desarrollo y cómo los resolvimos:</p>
+  <table>
+    <tr><th style="width:38%">Problema</th><th>Solución</th></tr>
+    <tr><td><code>Expected an identifier</code> en un texto con <code>$</code></td><td>En Dart, <code>$</code> dentro de un texto se usa para variables. Para mostrar el signo pesos hay que escribir <code>\$</code>.</td></tr>
+    <tr><td>“Building with plugins requires symlink support”</td><td>Activar el Modo de desarrollador de Windows (Configuración → Sistema → Para programadores).</td></tr>
+    <tr><td>“Android sdkmanager did not install NDK”</td><td>Instalar el NDK manualmente: <code>android sdk install ndk/28.2.13676358</code>.</td></tr>
+    <tr><td>El emulador de Android no arranca</td><td>Activar la virtualización (SVM / VT-x) en la BIOS, o usar Appetize.</td></tr>
+    <tr><td>Appetize muestra “Algo salió mal”</td><td>Desactivar la traducción automática de Chrome en ese sitio.</td></tr>
+    <tr><td>La App entra en “modo demostración”</td><td>Falta configurar <code>firebase_options.dart</code> o no hay internet.</td></tr>
+    <tr><td>“Correo o contraseña incorrectos”</td><td>Revisar los datos o usar “¿Olvidaste tu contraseña?”.</td></tr>
+    <tr><td>El APK no se conecta a Firebase</td><td>Agregar el permiso <code>INTERNET</code> en <code>AndroidManifest.xml</code>.</td></tr>
+    <tr><td>“No se pudo obtener tu ubicación”</td><td>Dar permiso de ubicación a la App. En emuladores es normal: escribir el origen a mano.</td></tr>
+    <tr><td>Íconos o textos que aparecen como cuadrados</td><td>Falta la fuente o el carácter no existe en ella: usar otro símbolo o declarar la fuente.</td></tr>
+    <tr><td>Un link de Figma da error 403</td><td>El archivo es privado: Compartir → “Cualquiera con el enlace puede ver”.</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 8. PUBLICACIÓN ======================= -->
+<section>
+  <h2 id="s8"><span class="num">8</span>Publicación de la aplicación <!--§s8--></h2>
+
+  <h3 id="s8-1">8.1 Preparativos para la publicación <!--§s8-1--></h3>
+  <ul>
+    <li>Probar todos los recorridos: registro, carga de vehículos, nuevo viaje, guardado, historial y estadísticas.</li>
+    <li>Ejecutar <code>flutter analyze</code> y dejarlo sin errores.</li>
+    <li>Revisar textos, ortografía y que todas las pantallas del prototipo estén implementadas.</li>
+    <li>Actualizar la versión en <code>pubspec.yaml</code> (por ejemplo <code>1.1.0+2</code>: el número después del <code>+</code> debe subir en cada publicación).</li>
+    <li>Revisar el nombre visible, el ícono y los permisos en <code>AndroidManifest.xml</code>.</li>
+    <li>Verificar que las reglas de Firestore no dejen datos abiertos.</li>
+  </ul>
+
+  <h3 id="s8-2">8.2 Generar el APK <!--§s8-2--></h3>
+  <p>El APK es el archivo que se instala en un celular Android:</p>
+  <pre>flutter build apk --release
+<span class="c"># → build/app/outputs/flutter-apk/app-release.apk</span>
+
+flutter build apk --release --target-platform android-arm64,android-x64
+<span class="c"># → versión más liviana (sin celulares de 32 bits), ideal para Appetize</span></pre>
+  <p>Para instalarlo en un celular: pasar el archivo (WhatsApp, Drive o cable), abrirlo y aceptar “instalar apps de origen desconocido”.</p>
+
+  <h3 id="s8-3">8.3 Publicación en tiendas y en la web <!--§s8-3--></h3>
+  <h4>Lo que hicimos en este proyecto</h4>
+  <ul>
+    <li><b>APK</b> para instalar directamente y para el emulador en Appetize.</li>
+    <li><b>Código en GitHub</b> y una <b>versión web</b> publicada automáticamente con GitHub Pages: cada vez que se sube un cambio a la rama <code>main</code>, GitHub Actions compila la App (<code>flutter build web</code>) y la publica.</li>
+  </ul>
+  <h4>Cómo se publicaría en Google Play Store</h4>
+  <ol class="steps">
+    <li>Crear una cuenta en <b>Google Play Console</b> (pago único de USD 25).</li>
+    <li>Cambiar el paquete <code>com.example…</code> por uno propio (por ejemplo <code>ar.edu.uca.autoomoto</code>).</li>
+    <li>Crear una clave de firma y configurarla en <code>build.gradle.kts</code>.</li>
+    <li>Generar el paquete para la tienda: <code>flutter build appbundle</code> (archivo <code>.aab</code>).</li>
+    <li>Completar la ficha: descripción, capturas, ícono, categoría, clasificación de contenido y política de privacidad.</li>
+    <li>Hacer una <b>prueba cerrada</b> (las cuentas personales nuevas necesitan al menos 12 probadores durante 14 días).</li>
+    <li>Enviar a revisión y publicar en producción.</li>
+  </ol>
+  <p>Para iPhone (App Store) se necesita una Mac con Xcode y una cuenta de Apple Developer (USD 99 por año). La publicación en tiendas quedó fuera del alcance de esta primera versión.</p>
+</section>
+
+<!-- ======================= 9. RECURSOS ======================= -->
+<section>
+  <h2 id="s9"><span class="num">9</span>Recursos adicionales y soporte <!--§s9--></h2>
+
+  <h3 id="s9-1">9.1 Tutoriales y documentación oficial <!--§s9-1--></h3>
+  <table>
+    <tr><th style="width:30%">Recurso</th><th>Enlace</th></tr>
+    <tr><td>Documentación de Flutter</td><td><code>docs.flutter.dev</code></td></tr>
+    <tr><td>Primeros pasos con Flutter (codelab)</td><td><code>docs.flutter.dev/get-started/codelab</code></td></tr>
+    <tr><td>Catálogo de widgets</td><td><code>docs.flutter.dev/ui/widgets</code></td></tr>
+    <tr><td>Lenguaje Dart</td><td><code>dart.dev/language</code></td></tr>
+    <tr><td>Paquetes para Flutter</td><td><code>pub.dev</code></td></tr>
+    <tr><td>Firebase para Flutter</td><td><code>firebase.google.com/docs/flutter/setup</code></td></tr>
+    <tr><td>Cloud Firestore</td><td><code>firebase.google.com/docs/firestore</code></td></tr>
+    <tr><td>Flutter en VS Code</td><td><code>docs.flutter.dev/tools/vs-code</code></td></tr>
+    <tr><td>API de clima Open-Meteo</td><td><code>open-meteo.com/en/docs</code></td></tr>
+    <tr><td>Appetize</td><td><code>docs.appetize.io</code></td></tr>
+    <tr><td>Publicar en Google Play</td><td><code>docs.flutter.dev/deployment/android</code></td></tr>
+    <tr><td>Canal oficial de Flutter (videos)</td><td><code>youtube.com/@flutterdev</code></td></tr>
+  </table>
+
+  <h3 id="s9-2">9.2 Foros y comunidades <!--§s9-2--></h3>
+  <ul>
+    <li><b>Stack Overflow</b> — preguntas con la etiqueta <code>flutter</code> o <code>firebase</code>: <code>stackoverflow.com/questions/tagged/flutter</code>. También en castellano: <code>es.stackoverflow.com</code>.</li>
+    <li><b>Discord oficial de Flutter</b> — <code>discord.gg/flutter</code>.</li>
+    <li><b>Reddit</b> — <code>reddit.com/r/FlutterDev</code>.</li>
+    <li><b>Flutter Community en Medium</b> — artículos y tutoriales: <code>medium.com/flutter-community</code>.</li>
+    <li><b>GitHub de Flutter</b> — reportar errores del framework: <code>github.com/flutter/flutter/issues</code>.</li>
+    <li><b>Grupos de Google Developer (GDG)</b> en Argentina — encuentros y charlas: <code>gdg.community.dev</code>.</li>
+  </ul>
+  <div class="box ok"><b>Consejo final.</b> Antes de preguntar en un foro, copiá el mensaje de error exacto y buscalo: casi siempre alguien ya tuvo el mismo problema. Si usás un asistente de IA, pegale el error completo y el fragmento de código donde ocurre.</div>
+</section>
+
+<!-- ======================= ANEXO ======================= -->
+<section>
+  <h2 id="s10"><span class="num">A</span>Anexo: pantallas de la App <!--§s10--></h2>
+  <p>Capturas reales de la versión 1.1 en modo demostración.</p>
+  <div class="shots">
+    <div class="shot sm"><img src="img/16_historial.png"><span>Historial de viajes</span></div>
+    <div class="shot sm"><img src="img/17_detalle_viaje.png"><span>Detalle del viaje</span></div>
+    <div class="shot sm"><img src="img/18_configuracion.png"><span>Precios de combustible</span></div>
+  </div>
+  <div class="shots">
+    <div class="shot sm"><img src="img/19_ayuda.png"><span>Ayuda</span></div>
+    <div class="shot sm"><img src="img/20_calificar.png"><span>Calificar la App</span></div>
+    <div class="shot sm"><img src="img/21_editar_perfil.png"><span>Editar perfil</span></div>
+  </div>
+</section>
+
+</body>
+</html>
